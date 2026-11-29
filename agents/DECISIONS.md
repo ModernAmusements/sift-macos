@@ -39,3 +39,4 @@
 - Publish source, tests, agent harness, docs and owner-approved brand assets. Keep DMGs/build output, generated Xcode project, CodeDrift state and personal signing out of git.
 - Website work remains in the separate existing `MA_WEBSITE` repository and is not deployed by the app-repository publication.
 - Verify public usability with a fresh depth-one clone + XcodeGen + Debug build, not just remote HTTP status.
+- The GitHub Release step is deferred until Developer ID signing and notarization credentials exist. A local beta DMG and public source repository are not represented as a notarized public app release.

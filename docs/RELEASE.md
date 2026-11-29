@@ -58,3 +58,13 @@ node scripts/verify-sift.mjs
 The QA script waits for the shared website preloader, checks desktop/mobile overflow, homepage section, burger link, Canonical/hreflang/OG/Twitter/JSON-LD, sitemap, DMG/checksum and saves screenshots to `output/sift-qa/`.
 
 No deployment or notarization has been claimed by creating the beta DMG.
+
+## Current notarization blocker (2026-11-29)
+
+The `v0.1.0-beta` GitHub Release has **not** been created. The keychain has an Apple Development identity but no **Developer ID Application** identity, and `xcrun notarytool` has no stored credentials. To continue, the owner must provide:
+
+1. A valid **Developer ID Application** certificate/private key in the keychain.
+2. Either App Store Connect API credentials (`--key`, `--key-id`, `--issuer`) or an Apple-ID app-specific password plus Team ID for `notarytool`.
+3. Keep those secrets in `Config/Local.xcconfig`, a keychain profile or environment variables — never in git or website assets.
+
+After signing with Developer ID, submit the exact DMG, wait for notarization acceptance, staple and re-verify it, then create the GitHub prerelease with the DMG and updated SHA-256.

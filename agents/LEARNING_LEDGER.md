@@ -15,3 +15,4 @@
 - Universal Release packaging was mounted from the actual website asset path and verified with lipo/codesign/cmp, not inferred from a successful DMG create.
 - Public repository publication used `gh repo create sift-macos --public --source=. --remote=origin --push` after scanning for credentials and reviewing staged files. Visibility is PUBLIC on `ModernAmusements/sift-macos`.
 - A fresh public clone must regenerate `Sift.xcodeproj` because generated projects are intentionally ignored. This exact clone-and-build path passed on 2026-11-29.
+- Universal/ad-hoc packaging is not notarization. `notarytool` requires credentials and public Developer ID distribution needs a `Developer ID Application` identity. On 2026-11-29 neither was available, so the release process stopped before creating a GitHub Release.

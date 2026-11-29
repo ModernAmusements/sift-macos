@@ -40,6 +40,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Pre-publication check: no API tokens, Local.xcconfig or Developer identities. Generated `build/`, `dist/`, `Sift.xcodeproj` and CodeDrift index are ignored.
 - A fresh `git clone --depth 1` of the public URL passed `xcodegen generate` and an arm64 Debug `xcodebuild` on 2026-11-29. The temporary clone and its DerivedData were removed.
 - `MA_WEBSITE` changes were not included in this repository and were not deployed.
+- **Notarization blocker recorded 2026-11-29:** keychain contains only `Apple Development: s.tawfik@outlook.de (U75G5FCH98)`, no `Developer ID Application`; `xcrun notarytool history` returns `Must provide credentials`; no NOTARY/ASC/APPLE credential environment variables or local AuthKey files were found. Therefore no `v0.1.0-beta` GitHub Release was created and no notarization was attempted or claimed. Required next input: Developer ID Application identity plus App Store Connect API credentials or Apple-ID app-specific password/team ID.
 
 ## Build
 

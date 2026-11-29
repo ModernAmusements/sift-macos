@@ -55,3 +55,9 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - `gh repo view ModernAmusements/sift-macos --json nameWithOwner,visibility,url,defaultBranchRef` reports **PUBLIC**, branch `main`.
 - Initial commit: `89e5c3a` (`Initial Sift for macOS beta`).
 - Fresh `git clone --depth 1 https://github.com/ModernAmusements/sift-macos.git`, `xcodegen generate`, and Debug `xcodebuild` completed with **BUILD SUCCEEDED**. No credentials or personal signing config are needed for the default local build.
+
+## Notarization check — blocked, no release created
+
+- `security find-identity -v -p codesigning`: only Apple Development, no Developer ID Application.
+- `xcrun notarytool history`: `Error: Must provide credentials.`
+- No notarization environment credentials or local AuthKey files were found. `gh release view v0.1.0-beta` confirmed no existing release; none was created during this check.
