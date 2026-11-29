@@ -4,6 +4,8 @@
 
 **Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.0 beta · **Price:** free, no subscription
 
+**Download:** [Sift 0.1.0 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.0-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.0-beta/Sift-0.1.0-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
+
 ![Sift for macOS dashboard](docs/screenshots/dashboard-dark.png)
 
 > The current beta is ad-hoc signed and not notarized. Use disposable test folders before exercising cleanup workflows. Developer ID signing and notarization are release tasks.

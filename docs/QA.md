@@ -56,8 +56,9 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Initial commit: `89e5c3a` (`Initial Sift for macOS beta`).
 - Fresh `git clone --depth 1 https://github.com/ModernAmusements/sift-macos.git`, `xcodegen generate`, and Debug `xcodebuild` completed with **BUILD SUCCEEDED**. No credentials or personal signing config are needed for the default local build.
 
-## Notarization check — blocked, no release created
+## Public beta release verification
 
-- `security find-identity -v -p codesigning`: only Apple Development, no Developer ID Application.
-- `xcrun notarytool history`: `Error: Must provide credentials.`
-- No notarization environment credentials or local AuthKey files were found. `gh release view v0.1.0-beta` confirmed no existing release; none was created during this check.
+- `gh release view v0.1.0-beta` confirms a public prerelease with `Sift-0.1.0-beta.dmg` (5,304,649 bytes) and the checksum file.
+- GitHub reports the DMG digest `sha256:d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`.
+- Independent public `curl -fL` download was byte-identical with `dist/Sift-0.1.0-beta.dmg`; release page returned HTTP 200.
+- `security find-identity` still shows no Developer ID Application and `notarytool` has no credentials. The owner explicitly chose this **unnotarized** prerelease; do not describe it as notarized or generally available.

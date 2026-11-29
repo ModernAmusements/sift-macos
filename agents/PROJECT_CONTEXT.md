@@ -40,7 +40,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Pre-publication check: no API tokens, Local.xcconfig or Developer identities. Generated `build/`, `dist/`, `Sift.xcodeproj` and CodeDrift index are ignored.
 - A fresh `git clone --depth 1` of the public URL passed `xcodegen generate` and an arm64 Debug `xcodebuild` on 2026-11-29. The temporary clone and its DerivedData were removed.
 - `MA_WEBSITE` changes were not included in this repository and were not deployed.
-- **Notarization blocker recorded 2026-11-29:** keychain contains only `Apple Development: s.tawfik@outlook.de (U75G5FCH98)`, no `Developer ID Application`; `xcrun notarytool history` returns `Must provide credentials`; no NOTARY/ASC/APPLE credential environment variables or local AuthKey files were found. Therefore no `v0.1.0-beta` GitHub Release was created and no notarization was attempted or claimed. Required next input: Developer ID Application identity plus App Store Connect API credentials or Apple-ID app-specific password/team ID.
+- **Public beta release published 2026-11-29:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.0-beta is a prerelease with the universal DMG and `.sha256`. The owner explicitly chose an unnotarized public beta after confirming Personal Team/local development. Release copy states **ad-hoc signed, not notarized** and recommends disposable test folders. Public `curl -fL` download matched the local artifact byte-for-byte; SHA-256 `d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`. No notarization or paid Developer ID is claimed. A future notarized release still requires Developer ID Application + notarytool credentials.
 
 ## Build
 

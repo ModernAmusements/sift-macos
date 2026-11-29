@@ -2,6 +2,8 @@
 
 ## Current beta
 
+**Public download:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.0-beta
+
 - Version: **0.1.0 beta**
 - Requirements: **macOS 14 or newer**
 - Architectures: **Apple Silicon (arm64) and Intel (x86_64)** in one universal app

@@ -59,12 +59,16 @@ The QA script waits for the shared website preloader, checks desktop/mobile over
 
 No deployment or notarization has been claimed by creating the beta DMG.
 
-## Current notarization blocker (2026-11-29)
+## Public beta release (2026-11-29)
 
-The `v0.1.0-beta` GitHub Release has **not** been created. The keychain has an Apple Development identity but no **Developer ID Application** identity, and `xcrun notarytool` has no stored credentials. To continue, the owner must provide:
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.0-beta
+
+The owner explicitly selected an unnotarized public prerelease. The release includes the universal DMG and checksum and clearly states that it is ad-hoc signed, not notarized and intended for testing with disposable folders. An independent public download matched the artifact byte-for-byte.
+
+For a future notarized release, provide:
 
 1. A valid **Developer ID Application** certificate/private key in the keychain.
 2. Either App Store Connect API credentials (`--key`, `--key-id`, `--issuer`) or an Apple-ID app-specific password plus Team ID for `notarytool`.
 3. Keep those secrets in `Config/Local.xcconfig`, a keychain profile or environment variables — never in git or website assets.
 
-After signing with Developer ID, submit the exact DMG, wait for notarization acceptance, staple and re-verify it, then create the GitHub prerelease with the DMG and updated SHA-256.
+After signing with Developer ID, submit the exact DMG, wait for notarization acceptance, staple and re-verify it, then publish a new version with an updated SHA-256.
