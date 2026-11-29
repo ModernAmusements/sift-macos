@@ -1,0 +1,58 @@
+# Release notes — 0.1.0 beta
+
+## Verified application artifacts
+
+Universal Release build:
+
+```bash
+xcodebuild -project Sift.xcodeproj -scheme Sift -configuration Release \
+  -destination 'generic/platform=macOS' -derivedDataPath build/UniversalData \
+  ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+```
+
+Verified with:
+
+```bash
+lipo -info build/UniversalData/Build/Products/Release/Sift.app/Contents/MacOS/Sift
+# Architectures: x86_64 arm64
+codesign --verify --deep --strict build/UniversalData/Build/Products/Release/Sift.app
+hdiutil verify dist/Sift-0.1.0-beta.dmg
+```
+
+The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized.
+
+## Website assets
+
+The landing page uses:
+
+- `/downloads/Sift-0.1.0-beta.dmg`
+- `/downloads/Sift-0.1.0-beta.dmg.sha256`
+- `/images/sift/dashboard-light.png`
+- `/images/sift/dashboard-dark.png`
+- `/images/sift/app-icon.png`
+- `/images/sift/og.png` (1200×630)
+
+SEO includes per-language title/description, canonical + hreflang, Open Graph, Twitter card, SoftwareApplication JSON-LD and `/en/sift` + `/de/sift` sitemap entries.
+
+## Before a general public release
+
+- Exercise the open destructive/admin/network QA flows in `docs/QA.md`.
+- Sign the app and DMG with the appropriate Developer ID identities.
+- Submit with `xcrun notarytool`, wait for acceptance and staple the notarization ticket.
+- Rebuild the published checksum after every artifact change.
+- Deploy the website once, then verify both landing pages, homepage section, burger link, DMG response and checksum live.
+
+## Local website QA
+
+```bash
+# From SiftMacOS, with MA_WEBSITE as a sibling directory:
+cd ../MA_WEBSITE
+npm run build
+npm run start -- --port 3100
+# second shell:
+node scripts/verify-sift.mjs
+```
+
+The QA script waits for the shared website preloader, checks desktop/mobile overflow, homepage section, burger link, Canonical/hreflang/OG/Twitter/JSON-LD, sitemap, DMG/checksum and saves screenshots to `output/sift-qa/`.
+
+No deployment or notarization has been claimed by creating the beta DMG.

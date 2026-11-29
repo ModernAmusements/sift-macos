@@ -1,0 +1,32 @@
+import XCTest
+
+final class SiftUITests: XCTestCase {
+    @MainActor
+    func testNavigationToDuplicatesAndProtection() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let duplicates = app.descendants(matching: .any)["sidebar-duplicates"].firstMatch
+        XCTAssertTrue(duplicates.waitForExistence(timeout: 10))
+        duplicates.click()
+        XCTAssertTrue(app.staticTexts["Duplikate"].firstMatch.waitForExistence(timeout: 5))
+
+        let protection = app.descendants(matching: .any)["sidebar-protection"].firstMatch
+        XCTAssertTrue(protection.waitForExistence(timeout: 5))
+        protection.click()
+        XCTAssertTrue(app.staticTexts["Prüfen statt versprechen"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    @MainActor
+    func testCleanupStartsWithNoDestructiveSelection() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let cleanup = app.descendants(matching: .any)["sidebar-cleanup"].firstMatch
+        XCTAssertTrue(cleanup.waitForExistence(timeout: 10))
+        cleanup.click()
+        XCTAssertTrue(app.buttons["Mac durchsuchen"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["In den Papierkorb"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Bereit für die erste Prüfung"].waitForExistence(timeout: 5))
+    }
+}

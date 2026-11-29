@@ -1,0 +1,34 @@
+# Decisions
+
+## 2026-11-29 — Native direct-distribution macOS app
+
+- SwiftUI + AppKit, macOS 14+, Swift 5 language mode, XcodeGen. No third-party app dependencies.
+- Bundle ID `dev.modernamusement.sift.macos` avoids colliding with the iPhone template.
+- App Sandbox is disabled because user-selected Home cleanup, launchctl and system maintenance cannot provide the requested workflows in a sandbox. Hardened Runtime remains enabled. This is not represented as App Store compatible.
+
+## 2026-11-29 — Safety and product truth
+
+- Trash is the ordinary mutation boundary. No automatic emptying of Trash.
+- Duplicate suggestions keep the oldest item but are not selected until the user asks for suggested copies.
+- Exact duplicates require equal size and full SHA-256, not a perceptual hash.
+- Similar images use local Vision feature prints, conservative distance `< 8`, same-day constraint and at most 400 images per scan; truncation is visible.
+- RAM cleanup only terminates selected user apps normally. No purge command or synthetic memory pressure.
+- Protection is a local heuristic/Gatekeeper review surface, not a replacement for XProtect or a commercial signature engine.
+- Background and real-time protection operate only while Sift is running and are opt-in.
+- Native periodic, DNS, launchctl and tmutil operations use direct Process arguments or AppleScript administrator authorization with robust shell quoting.
+
+## 2026-11-29 — Privacy and updates
+
+- Everything is local except a manually triggered App Store version lookup. Bundle IDs go to `itunes.apple.com`; no credentials are needed or stored.
+- Sift does not auto-install updates and does not claim to update non-App-Store software.
+
+## 2026-11-29 — Brand
+
+- The owner's Neo Grotesque-P5M5 font, Sift lockup, MA wordmark and icon were reused from the explicitly named iPhone template.
+- macOS keeps native split navigation and compact controls rather than copying iPhone tab/push layouts literally. The same monochrome/orange tokens, typography, cards and motion apply.
+- Primary macOS 26 glass buttons retain an explicit orange base fill because tint-only glass was visually too dark in the first dark-mode screenshot.
+
+## 2026-11-29 — Local Xcode signing
+
+- Shared signing defaults to `-` (ad-hoc / Sign to Run Locally). macOS 26 kills an entirely unsigned copied XCTest runner before bootstrap, and the owner should be able to use ordinary Xcode Run/Test without command-line overrides.
+- `Config/Local.xcconfig` remains the override for a team and distribution identity. Local ad-hoc Release success is not Developer ID/notarization evidence.

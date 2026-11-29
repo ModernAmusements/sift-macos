@@ -1,0 +1,52 @@
+# Architecture
+
+## Application
+
+- `SiftApp` registers Neo Grotesque and injects `AppModel`.
+- `RootView` uses a grouped native `NavigationSplitView`; section models are value enums.
+- `AppModel` owns storage and the cleanup/protection models that feed dashboard tips.
+- Feature views own task-local models where state need not survive navigation.
+
+## Scanning
+
+Scanners are actors so directory traversal and hashing do not block the main actor. Results cross back as Sendable structs. File enumeration skips hidden files, symlinks and package descendants where appropriate. Exact duplicate hashing reads at most 1 MiB per chunk. Similar image analysis uses 256-pixel thumbnails and caps Vision input at 400 images, reporting truncation.
+
+`CleanupScanner` treats immediate cache/log children as single Trash targets, avoiding parent/child double selection. Running app bundle identifiers are excluded. Broken downloads must be at least 24 hours old. DMGs must be at least 30 days old and absent from `hdiutil info -plist`.
+
+`LargeFileScanner` uses allocated file size and access/modification dates. `DocumentVersionsService` uses only NSFileVersion, never direct access to `/.DocumentRevisions-V100`.
+
+## Mutation boundary
+
+`TrashService` is the only normal file-deletion service. `FileSafety` rejects:
+
+- `/`, system roots, `/Applications`, `/Library`, `/Users`
+- Home and standard top-level user folders
+- Sift's own running bundle and any parent containing it
+
+Every caller supplies explicit selected URL/byte pairs. Results separate moved URLs, moved bytes and per-item errors. UI removes only confirmed moved URLs from its model.
+
+Exceptions:
+
+- `NSFileVersion.remove()` permanently removes old versions after a separate irreversible warning.
+- `tmutil` changes snapshots only after a confirmation and macOS admin prompt.
+- `defaults`, visibility flags and `launchctl` change settings rather than deleting files, each with dedicated UI and a revert path.
+
+## System services
+
+- `MemoryService`: Mach `host_statistics64`, host page size and per-process physical footprints; NSRunningApplication is resolved again before terminate to guard against PID reuse.
+- `LoginItemsService`: property-list parsing + launchctl print-disabled/enable/disable in the current GUI domain. No plists are rewritten.
+- `ProcessRunner`: direct Process arguments for normal commands. Admin commands are fully single-quoted before embedding in AppleScript's `do shell script … with administrator privileges`.
+- `TimeMachineService`: wraps only list/delete/thin snapshot operations; no backup destination mutation.
+- `ProtectionScanner`: transparent launch-agent heuristics and Gatekeeper assessment of Downloads apps/packages. It returns review findings, not virus names.
+
+## Networking
+
+`AppUpdateService` alone imports URLSession usage. An ephemeral session queries Apple's HTTPS lookup API only after a user action, for at most 50 App Store-receipt apps. Updates are links, not installer operations. No tokens or credentials exist.
+
+## UI and accessibility
+
+`Theme.swift` owns colors, type and shared components. Light/dark use dynamic NSColor. Liquid Glass is availability-gated to macOS 26 and has a flat fallback. All mutable lists use explicit toggles and native alerts/sheets. Reduce Motion affects ring and press animation.
+
+## Testing
+
+Pure rules (version ordering, disabled-state parsing, protected paths, tips, storage) are unit-tested. File algorithms use unique disposable directories and never real user data. UI tests smoke-test sidebar/navigation only; destructive flows need disposable fixtures and manual QA evidence before being called verified.

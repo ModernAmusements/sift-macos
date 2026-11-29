@@ -1,0 +1,14 @@
+.DS_Store
+build/
+DerivedData/
+build-release/
+dist/
+*.xcresult
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+Sift.xcodeproj/
+.swiftpm/
+Config/Local.xcconfig
+.opencode/node_modules/
+.codecodedrift/

@@ -1,0 +1,51 @@
+# QA record
+
+## Verified on 2026-11-29 with Xcode 26.0 / macOS 26.0 arm64
+
+Command: `./scripts/verify.sh`
+
+- [x] XcodeGen project generation
+- [x] Debug build — **BUILD SUCCEEDED** with the shared local ad-hoc signature
+- [x] Unit tests — **16 tests, 0 failures**
+- [x] UI smoke tests — **2 tests, 0 failures**
+- [x] Release build — **BUILD SUCCEEDED** (local ad-hoc build, not notarized distribution)
+- [x] Normal app launch outside the test runner
+- [x] Light and dark visual inspection — `docs/screenshots/dashboard-light.png`, `dashboard-dark.png`
+- [x] Disposable-fixture exact duplicate and large-file scans (unit tests)
+- [x] Protected root/Home/standard-folder checks (unit tests)
+
+The UI tests exercise launch, sidebar navigation to Duplicates/Protection and the initial Cleanup state without destructive selection. macOS sidebar rows are queried as `.any`, not assumed to be buttons.
+
+## Issues found and fixed
+
+- Test sources were initially added after project generation, producing test bundles without executables; regenerated with XcodeGen.
+- A completely unsigned XCTest runner was killed before bootstrap on macOS 26. Shared configuration now defaults to “Sign to Run Locally”, so Xcode Run/Test works without a team.
+- The large-file fixture initially confused logical bytes with allocated disk blocks; it now tests allocated-size behavior correctly.
+- Primary Liquid Glass buttons needed an explicit orange base fill in dark mode for clear contrast; light/dark screenshots were rechecked.
+
+## Safety protocol
+
+Never test deletion against real Home, Downloads, Projects, Photos or Applications content. Create unique fixtures under `build/Fixtures` or a test temporary directory. Verify protected paths are refused. Leave admin/password prompts to the owner and record cancellation as well as success when exercised.
+
+## Still untested / not claimed
+
+- [ ] Actual Trash round trip and restoration with disposable content
+- [ ] Vision similar-photo quality across representative libraries
+- [ ] NSFileVersion removal on a versioned document
+- [ ] Application uninstall and related-file permissions
+- [ ] App Store update lookup and version response variants
+- [ ] launchctl enable/disable against a disposable LaunchAgent
+- [ ] Periodic/DNS/tmutil admin flows — never run unattended
+- [ ] Finder/Dock restarts and folder hide/show on a disposable folder
+- [ ] Developer ID signature, notarization, stapling and Gatekeeper distribution
+
+The metadata note “No AppIntents.framework dependency found” is informational: Sift does not use App Intents. No Swift compiler errors remain in the verified builds.
+
+## Website / distribution verification
+
+- `npm run build` in `MA_WEBSITE`: **352 static pages**, including `/de/sift` and `/en/sift`.
+- `node scripts/verify-sift.mjs` against the production build on localhost:3100: German desktop 1440 px, German mobile 390 px, English desktop, no horizontal overflow; homepage section and burger-only link found.
+- Rendered SEO assertions passed: production Canonical, hreflang en/de, OG image, Twitter summary card, SoftwareApplication JSON-LD and zero-price offer. Sitemap contains both Sift URLs. DMG, checksum and OG asset return 200.
+- Screenshots reviewed after waiting for the site's 1.75 s preloader: `MA_WEBSITE/output/sift-qa/`.
+- Public DMG mounted from `MA_WEBSITE/public/downloads/`; bit-identical with `dist/`, `codesign --verify --deep --strict` passes, `lipo` reports `x86_64 arm64`, `hdiutil verify` passes.
+- Website is local-only until an explicit Cloudflare deployment. Beta is not notarized.

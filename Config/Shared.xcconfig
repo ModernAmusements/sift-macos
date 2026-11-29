@@ -1,0 +1,6 @@
+// Shared, non-personal build settings.
+// Xcode Run/Test works out of the box with "Sign to Run Locally".
+// Set SIFT_SIGNING_IDENTITY and DEVELOPMENT_TEAM in Local.xcconfig for distribution.
+SIFT_SIGNING_IDENTITY = -
+
+#include? "Local.xcconfig"

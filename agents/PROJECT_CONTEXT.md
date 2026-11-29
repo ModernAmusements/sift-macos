@@ -1,0 +1,45 @@
+# Sift macOS — project context
+
+**Status:** 0.1.0 (build 1), native implementation with verified Xcode Debug/Release builds, **16 unit tests + 2 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-29. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+
+## Product
+
+Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files, document versions, app uninstall, App Store update checks, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
+
+## Architecture
+
+- `AppModel` owns persistent cleanup/protection view models and storage snapshots.
+- `RootView` is a native `NavigationSplitView` with grouped sidebar sections.
+- Scanner actors return Sendable value models. Views and mutation confirmation remain on the main actor.
+- `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
+- `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images.
+- `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
+- `ProcessRunner` is the only general external-process wrapper. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
+- `AppUpdateService` is the sole URLSession user and runs only after a button press.
+
+## Current constraints / honest limits
+
+- No language-resource stripping: changing signed app bundles is intentionally excluded.
+- No Moonlock engine or cloud malware signatures. Findings are heuristic/Gatekeeper review hints only.
+- Background/adware monitoring works only while Sift runs; there is no launch daemon.
+- App updates support App Store receipts only and open Apple's store page; other update mechanisms are not checked.
+- Deleting document versions is irreversible and clearly labelled. Time Machine changes require admin authorization.
+- DMG candidates are older than 30 days and excluded when `hdiutil` reports them mounted; “unused” remains a user decision.
+- Caches of currently running apps are excluded. Other apps may recreate cleaned caches.
+
+## Distribution / website
+
+- Verified Release app installed at `/Applications/Sift.app` on the owner's Mac.
+- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.0-beta.dmg` passes `hdiutil verify`; SHA-256 `d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`.
+- Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
+- `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` generated 352 pages successfully; `node scripts/verify-sift.mjs` passed responsive/SEO/download checks and screenshots were reviewed. No website deployment has been performed. See `docs/INSTALL.md` and `docs/RELEASE.md`.
+
+## Build
+
+```bash
+xcodegen generate
+xcodebuild -project Sift.xcodeproj -scheme Sift -destination 'platform=macOS' build
+xcodebuild -project Sift.xcodeproj -scheme Sift -destination 'platform=macOS' test
+```
+
+The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macOS XCTest runner work without a team. Distribution signing belongs in gitignored `Config/Local.xcconfig` (`DEVELOPMENT_TEAM`, `SIFT_SIGNING_IDENTITY`). Do not copy personal identities from the iPhone project. Debug-only launch arguments `-siftLight` and `-siftDark` pin appearance for screenshots.
