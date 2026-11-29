@@ -20,4 +20,6 @@ Read `AGENTS.md`, `agents/PROJECT_CONTEXT.md`, `agents/DECISIONS.md`, `docs/PROD
 
 Never fake optimization, malware detection, update coverage or reclaimed bytes. Ordinary mutations use confirmed Trash operations through `TrashService`; `FileSafety` remains a blocker-level boundary. Networking is limited to the manual App Store update check. Project generation starts with `project.yml`; never treat the generated `.xcodeproj` as source of truth.
 
+The public source repository is `https://github.com/ModernAmusements/sift-macos` on `main`; clone-and-build with XcodeGen is verified. Generated projects/build artifacts and personal signing stay out of git.
+
 Finish with Debug, Release and tests, update project memory/QA, and report unexercised flows as untested.

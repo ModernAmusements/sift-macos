@@ -1,5 +1,7 @@
 # Release notes — 0.1.0 beta
 
+Public source: https://github.com/ModernAmusements/sift-macos
+
 ## Verified application artifacts
 
 Universal Release build:

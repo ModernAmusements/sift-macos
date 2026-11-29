@@ -34,6 +34,13 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` generated 352 pages successfully; `node scripts/verify-sift.mjs` passed responsive/SEO/download checks and screenshots were reviewed. No website deployment has been performed. See `docs/INSTALL.md` and `docs/RELEASE.md`.
 
+## Public repository
+
+- **https://github.com/ModernAmusements/sift-macos** — `PUBLIC`, default branch `main`, initial commit `89e5c3a` (`Initial Sift for macOS beta`). A following documentation commit records session completion.
+- Pre-publication check: no API tokens, Local.xcconfig or Developer identities. Generated `build/`, `dist/`, `Sift.xcodeproj` and CodeDrift index are ignored.
+- A fresh `git clone --depth 1` of the public URL passed `xcodegen generate` and an arm64 Debug `xcodebuild` on 2026-11-29. The temporary clone and its DerivedData were removed.
+- `MA_WEBSITE` changes were not included in this repository and were not deployed.
+
 ## Build
 
 ```bash

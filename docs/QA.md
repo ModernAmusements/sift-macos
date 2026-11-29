@@ -49,3 +49,9 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Screenshots reviewed after waiting for the site's 1.75 s preloader: `MA_WEBSITE/output/sift-qa/`.
 - Public DMG mounted from `MA_WEBSITE/public/downloads/`; bit-identical with `dist/`, `codesign --verify --deep --strict` passes, `lipo` reports `x86_64 arm64`, `hdiutil verify` passes.
 - Website is local-only until an explicit Cloudflare deployment. Beta is not notarized.
+
+## Public repository verification
+
+- `gh repo view ModernAmusements/sift-macos --json nameWithOwner,visibility,url,defaultBranchRef` reports **PUBLIC**, branch `main`.
+- Initial commit: `89e5c3a` (`Initial Sift for macOS beta`).
+- Fresh `git clone --depth 1 https://github.com/ModernAmusements/sift-macos.git`, `xcodegen generate`, and Debug `xcodebuild` completed with **BUILD SUCCEEDED**. No credentials or personal signing config are needed for the default local build.

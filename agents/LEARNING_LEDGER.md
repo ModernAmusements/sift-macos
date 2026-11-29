@@ -13,3 +13,5 @@
 - `MA_WEBSITE` shows a 1.75 s preloader even after `networkidle`; visual QA must wait for its `[role=status]` overlay to detach before screenshots. `scripts/verify-sift.mjs` now handles this.
 - Next.js local metadata still correctly uses production `SITE_URL`; QA asserts production Canonicals rather than localhost while testing layout/status locally.
 - Universal Release packaging was mounted from the actual website asset path and verified with lipo/codesign/cmp, not inferred from a successful DMG create.
+- Public repository publication used `gh repo create sift-macos --public --source=. --remote=origin --push` after scanning for credentials and reviewing staged files. Visibility is PUBLIC on `ModernAmusements/sift-macos`.
+- A fresh public clone must regenerate `Sift.xcodeproj` because generated projects are intentionally ignored. This exact clone-and-build path passed on 2026-11-29.

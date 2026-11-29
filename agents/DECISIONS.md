@@ -32,3 +32,10 @@
 
 - Shared signing defaults to `-` (ad-hoc / Sign to Run Locally). macOS 26 kills an entirely unsigned copied XCTest runner before bootstrap, and the owner should be able to use ordinary Xcode Run/Test without command-line overrides.
 - `Config/Local.xcconfig` remains the override for a team and distribution identity. Local ad-hoc Release success is not Developer ID/notarization evidence.
+
+## 2026-11-29 — Public source repository
+
+- The owner explicitly requested `git init` and public GitHub publication. Repository: `ModernAmusements/sift-macos`, branch `main`.
+- Publish source, tests, agent harness, docs and owner-approved brand assets. Keep DMGs/build output, generated Xcode project, CodeDrift state and personal signing out of git.
+- Website work remains in the separate existing `MA_WEBSITE` repository and is not deployed by the app-repository publication.
+- Verify public usability with a fresh depth-one clone + XcodeGen + Debug build, not just remote HTTP status.
