@@ -110,13 +110,13 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Website `MA_WEBSITE` commit `9bf2653` deployed as worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`. Local and production `verify-sift.mjs` passed; `/de/sift`, `/en/sift`, DMG and checksum return 200; DMG content type is `application/octet-stream`; screenshots reviewed.
 - Still ad-hoc signed, not notarized. No Developer ID or notarytool evidence exists.
 
-## 2026-11-30 — file filters and folder breakdown (local 0.1.4)
+## 2026-11-30 — file filters and folder breakdown (0.1.4)
 
 - **Groß & alt** supports scopes for large/old, small and all files, plus local filters for file type, size band, age and name. A clickable **Nach Ordner** card shows bytes/counts per top-level folder; a click filters the list and narrows the **Nach Dateityp** totals.
 - New tests cover equal/allocated size thresholds, maximum-size filtering, candidate truncation, extension classification, combined type/size/age/name filtering, top-level folder naming and folder filtering. Full suite: **34 tests (30 unit + 4 UI), 0 failures**; Debug and Release builds succeeded.
 - UI test `testLargeFilesShowsScopeAndFilters` opens the screen and finds all three scopes plus the scan button.
 - One UI run flaked with a scroll hit-point error and passed on rerun; recorded as the known UI-automation instability.
-- Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is released in 0.1.3; folder breakdown is in the local 0.1.4 build.
+- Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. Both the filters and folder breakdown are released in 0.1.4.
 - Local Release build installed at `/Applications/Sift.app` as **0.1.4 (build 5)**; universal, code-signature verified, launched and stayed running. The previous 0.1.3 app was moved to `~/.Trash/Sift-0.1.3-beta-20261130-183537.app`.
 
 ## 0.1.3 beta release verification (2026-11-30)

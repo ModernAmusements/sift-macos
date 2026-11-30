@@ -2,11 +2,11 @@
 
 **Dein Mac. Aufgeräumt.** A native, local-first Mac cleaner built with SwiftUI and the ModernAmusement Sift design language.
 
-**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.3 beta · **Price:** free, no subscription
+**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.4 beta · **Price:** free, no subscription
 
-**Download:** [Sift 0.1.3 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.3-beta/Sift-0.1.3-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
+**Download:** [Sift 0.1.4 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.4-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.4-beta/Sift-0.1.4-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
 
-**New in 0.1.3:** file filters for large, small or all files, with type, size, age and name filtering plus a per-type storage breakdown. Includes the 0.1.2 duplicate-scan memory fix and the 0.1.1 manual self-update check.
+**New in 0.1.4:** top-level folder totals in the file filter, with click-to-filter and type totals narrowed to the selected folder. Includes the 0.1.3 size/type/age/name filters, duplicate-scan memory fix and manual self-update check.
 
 ![Sift for macOS dashboard](docs/screenshots/dashboard-dark.png)
 

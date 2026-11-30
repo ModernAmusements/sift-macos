@@ -1,6 +1,6 @@
 # Sift macOS — project context
 
-**Status:** 0.1.4 (build 5) local build with folder breakdown; the public beta is still 0.1.3 (build 4). Native implementation with verified Xcode Debug/Release builds, **30 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (34 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.4 (build 5), native implementation with verified Xcode Debug/Release builds, **30 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (34 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
@@ -31,8 +31,8 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Local Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown; the public beta remains 0.1.3 (build 4).
-- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.3-beta.dmg` passes `hdiutil verify`; SHA-256 `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`.
+- Local Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown.
+- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.4-beta.dmg` passes `hdiutil verify`; SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.3 landing assets were committed (`9614d98`) and deployed on 2026-11-30; production worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
 
@@ -46,6 +46,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - **Public beta 0.1.1 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta adds the manual Sift self-update check. DMG SHA-256 `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`. Public `curl -fL` download matched the local artifact byte-for-byte; the universal Release app is installed at `/Applications/Sift.app` as 0.1.1 (build 2). Still ad-hoc signed, not notarized; the website still links the 0.1.0 assets until updated separately.
 - **Public beta 0.1.2 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta is the duplicate-scan memory-bound hotfix. DMG SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed at `/Applications/Sift.app` as 0.1.2 (build 3). Still ad-hoc signed, not notarized.
 - **Public beta 0.1.3 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta adds the file filters. DMG SHA-256 `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.3 (build 4). Still ad-hoc signed, not notarized.
+- **Public beta 0.1.4 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.4-beta adds the top-level folder breakdown. DMG SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`. Still ad-hoc signed, not notarized.
 
 ## Build
 
@@ -59,4 +60,4 @@ The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macO
 
 ## Next
 
-- 0.1.4 (build 5) with the top-level folder breakdown is built, tested and installed locally. Public release is pending explicit approval.
+- 0.1.4 (build 5) with the top-level folder breakdown is released and installed. No further feature is approved.

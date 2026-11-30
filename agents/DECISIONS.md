@@ -84,7 +84,13 @@
 
 - **Groß & alt** aggregates scanned files by their first path component relative to the selected root; direct files use “Direkt im Ordner”.
 - Clicking a folder row filters the file list and narrows the type totals to that folder. “Alle Ordner” clears it.
-- 30 unit tests and 4 UI tests pass. Built and installed locally as 0.1.4 (build 5); not published yet.
+- 30 unit tests and 4 UI tests pass. Released in 0.1.4 (build 5).
+
+## 2026-11-30 — 0.1.4 beta release
+
+- The owner approved publishing the folder-breakdown build.
+- Version 0.1.4, build 5, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
+- The website is updated to the 0.1.4 DMG/checksum and deployed separately.
 
 ## 2026-11-30 — 0.1.3 beta release
 
