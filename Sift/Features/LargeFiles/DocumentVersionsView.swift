@@ -8,6 +8,7 @@ final class DocumentVersionsViewModel: ObservableObject {
     @Published var selectedIDs: Set<String> = []
     @Published private(set) var hasScanned = false
     @Published private(set) var isBusy = false
+    @Published private(set) var scanStartedAt: Date?
     @Published var message: String?
     private let service = DocumentVersionsService()
 
@@ -15,6 +16,7 @@ final class DocumentVersionsViewModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
         panel.prompt = "Auswählen"
         if panel.runModal() == .OK {
             rootURL = panel.url
@@ -27,6 +29,7 @@ final class DocumentVersionsViewModel: ObservableObject {
     func scan() {
         guard let rootURL else { return }
         isBusy = true
+        scanStartedAt = Date()
         Task {
             do {
                 items = try await service.scan(root: rootURL)
@@ -36,7 +39,16 @@ final class DocumentVersionsViewModel: ObservableObject {
                 if !(error is CancellationError) { message = error.localizedDescription }
             }
             isBusy = false
+            scanStartedAt = nil
         }
+    }
+
+    func selectAll() {
+        selectedIDs = Set(items.map(\.id))
+    }
+
+    func clearSelection() {
+        selectedIDs = []
     }
 
     func removeSelected() async {
@@ -57,7 +69,7 @@ final class DocumentVersionsViewModel: ObservableObject {
 }
 
 struct DocumentVersionsView: View {
-    @StateObject private var model = DocumentVersionsViewModel()
+    @ObservedObject var model: DocumentVersionsViewModel
     @State private var confirm = false
 
     var body: some View {
@@ -65,29 +77,61 @@ struct DocumentVersionsView: View {
             VStack(spacing: 24) {
                 PageHeader(title: "Dokumentversionen", subtitle: "Entferne gespeicherte Vorversionen ausgewählter Dateien. Das aktuelle Dokument bleibt unverändert.", symbol: "clock.arrow.circlepath")
                 Card {
-                    HStack {
-                        Button(model.rootURL == nil ? "Ordner auswählen" : "Ordner ändern", action: model.chooseFolder).buttonStyle(SecondaryButtonStyle())
-                        if let root = model.rootURL { Text(root.path).font(Typo.caption).foregroundStyle(Theme.secondaryInk).lineLimit(1).truncationMode(.middle) }
-                        Spacer()
-                        if model.isBusy { ProgressView().controlSize(.small) }
-                        Button("Versionen suchen", action: model.scan).buttonStyle(PrimaryButtonStyle()).disabled(model.rootURL == nil || model.isBusy)
+                    HStack(spacing: 12) {
+                        Button(model.rootURL == nil ? "Ordner auswählen" : "Ordner ändern", action: model.chooseFolder)
+                            .buttonStyle(SecondaryButtonStyle())
+                            .disabled(model.isBusy)
+                        if let root = model.rootURL {
+                            Text(root.path)
+                                .font(Typo.caption)
+                                .foregroundStyle(Theme.secondaryInk)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                                .layoutPriority(1)
+                        } else {
+                            Text("Wähle einen Dokumentenordner.")
+                                .font(Typo.caption)
+                                .foregroundStyle(Theme.tertiaryInk)
+                        }
+                        Spacer(minLength: 8)
+                        Button("Versionen suchen", action: model.scan)
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(model.rootURL == nil || model.isBusy)
                     }
+                }
+                if model.isBusy, model.scanStartedAt != nil {
+                    ScanActivityBanner(
+                        title: "Dokumentversionen werden gelesen …",
+                        detail: model.rootURL.map { "Ordner: \($0.lastPathComponent)" },
+                        startedAt: model.scanStartedAt
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 if model.hasScanned {
                     if model.items.isEmpty {
                         Card { EmptyState(symbol: "checkmark.circle", title: "Keine alten Versionen", message: "Für Dateien in diesem Ordner meldet macOS keine entfernbaren Vorversionen.") }
                     } else {
-                        HStack {
+                        HStack(spacing: 10) {
                             SectionHeader(title: "Dokumente", detail: "\(model.items.count)")
-                            Spacer()
-                            Button("Ausgewählte Versionen entfernen") { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.selectedIDs.isEmpty || model.isBusy)
+                            Spacer(minLength: 12)
+                            Button("Alle auswählen", action: model.selectAll)
+                                .disabled(model.items.isEmpty || model.isBusy)
+                            Button("Auswahl aufheben", action: model.clearSelection)
+                                .disabled(model.selectedIDs.isEmpty || model.isBusy)
+                            Button("Ausgewählte Versionen entfernen") { confirm = true }
+                                .buttonStyle(PrimaryButtonStyle())
+                                .disabled(model.selectedIDs.isEmpty || model.isBusy)
                         }
+                        .font(Typo.caption)
                         Card(padding: 0) {
                             ForEach(model.items) { item in
                                 HStack(spacing: 14) {
                                     Toggle("", isOn: Binding(get: { model.selectedIDs.contains(item.id) }, set: { selected in
                                         if selected { model.selectedIDs.insert(item.id) } else { model.selectedIDs.remove(item.id) }
-                                    })).toggleStyle(.checkbox).labelsHidden()
+                                    }))
+                                    .toggleStyle(.checkbox)
+                                    .labelsHidden()
+                                    .accessibilityLabel("\(item.url.lastPathComponent) auswählen")
                                     Image(systemName: "doc.on.doc").foregroundStyle(Theme.accent)
                                     VStack(alignment: .leading) {
                                         Text(item.url.lastPathComponent).foregroundStyle(Theme.ink)

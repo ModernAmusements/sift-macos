@@ -16,10 +16,18 @@ struct ProtectionView: View {
                         Button(model.lastScan == nil ? "Jetzt prüfen" : "Erneut prüfen") { model.scan() }
                             .buttonStyle(PrimaryButtonStyle()).disabled(model.isScanning)
                         if model.isScanning {
-                            ProgressView().controlSize(.small)
                             Button("Abbrechen", action: model.cancelScan)
+                                .buttonStyle(SecondaryButtonStyle())
                         }
                     }
+                }
+                if model.isScanning {
+                    ScanActivityBanner(
+                        title: "Lokale Schutzhinweise werden geprüft …",
+                        detail: "Gatekeeper und Startobjekte in deinem Benutzerkonto.",
+                        startedAt: model.scanStartedAt
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 Card {
                     VStack(spacing: 18) {
@@ -39,11 +47,18 @@ struct ProtectionView: View {
                     }
                 }
                 if model.lastScan != nil {
-                    HStack {
+                    HStack(spacing: 10) {
                         SectionHeader(title: "Befunde", detail: "\(model.findings.count)")
-                        Spacer()
-                        Button("Auswahl in den Papierkorb") { confirm = true }.buttonStyle(PrimaryButtonStyle()).disabled(model.selectedIDs.isEmpty)
+                        Spacer(minLength: 12)
+                        Button("Alle auswählen") { model.selectAll() }
+                            .disabled(model.findings.isEmpty)
+                        Button("Auswahl aufheben", action: model.clearSelection)
+                            .disabled(model.selectedIDs.isEmpty)
+                        Button("Auswahl in den Papierkorb") { confirm = true }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(model.selectedIDs.isEmpty)
                     }
+                    .font(Typo.caption)
                     if model.findings.isEmpty {
                         Card { EmptyState(symbol: "checkmark.shield", title: "Keine Prüfhinweise", message: "Die lokalen Regeln fanden keine Auffälligkeiten. Das ist kein vollständiger Virenscan und kein Ersatz für Apple XProtect oder ein geprüftes Sicherheitsprodukt.") }
                     } else {
@@ -67,7 +82,9 @@ struct ProtectionView: View {
                     Card { EmptyState(symbol: "shield", title: "Prüfen statt versprechen", message: "Sift besitzt keine Cloud-Virendatenbank und nennt keine Datei ohne belastbaren Befund Malware. Apples XProtect bleibt unverändert aktiv.") }
                 }
                 if let message = model.message { InlineMessage(text: message) }
-            }.pagePadding()
+            }
+            .pagePadding()
+            .animation(.easeInOut(duration: 0.2), value: model.isScanning)
         }.background(Theme.background)
         .task { model.startMonitoringIfNeeded() }
         .alert("Befunde in den Papierkorb bewegen?", isPresented: $confirm) {

@@ -22,16 +22,22 @@ actor LargeFileScanner {
     func scan(
         root: URL,
         criteria: LargeFileCriteria,
-        candidateLimit: Int = LargeFileScanner.candidateLimit
+        candidateLimit: Int = LargeFileScanner.candidateLimit,
+        onProgress: (@Sendable (Int) -> Void)? = nil
     ) async throws -> LargeFileScanResult {
         var files: [FileEntry] = []
         var count = 0
+        var examined = 0
         var wasTruncated = false
         let limit = max(1, candidateLimit)
         let now = Date()
 
         do {
             try FileSystem.files(at: root) { url in
+                examined += 1
+                if examined.isMultiple(of: 250) {
+                    onProgress?(examined)
+                }
                 guard let entry = FileSystem.entry(for: url), entry.sizeBytes > 0 else { return }
                 if let maximum = criteria.maximumBytes, entry.sizeBytes > maximum { return }
 

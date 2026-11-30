@@ -92,6 +92,15 @@
 - Version 0.1.4, build 5, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
 - The website was updated to the 0.1.4 DMG/checksum, committed as `e21f2b1`, and deployed on 2026-11-30 as worker version `2401123f-5db2-4609-adb0-8b0809a9354a`.
 
+## 2026-11-30 — Folder-scoped cleanup and bulk selection (0.1.5)
+
+- **Speicher bereinigen** gained an explicit scope switch: safe standard locations or one user-selected folder. The folder scan applies the same transparent categories (Caches containers, logs, partial downloads, old DMGs), stops at 20,000 candidates and refuses system roots through `FileSafety.canScanFolder`. It never selects anything automatically.
+- Every result list now has an explicit **Alle auswählen** for the current filter: cleanup findings, large files, duplicate suggestions and protection findings. “All” means all filtered rows, not only rendered rows.
+- A persistent bottom action bar keeps selected count, bytes, progress and the Trash action visible for long lists. Large-file and duplicate trash operations report per-item progress.
+- Scan feedback is now a shared Reduce-Motion-aware banner with phase text and elapsed time. The previous result stays visible during a rescan.
+- `DuplicatesViewModel`, `LargeFilesViewModel` and `DocumentVersionsViewModel` moved into `AppModel`, so scans and selections survive sidebar navigation.
+- Version 0.1.5, build 6.
+
 ## 2026-11-30 — 0.1.3 beta release
 
 - The owner approved publishing the file-filter build after testing the local 0.1.3.

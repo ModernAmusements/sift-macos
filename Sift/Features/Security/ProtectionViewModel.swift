@@ -6,6 +6,7 @@ final class ProtectionViewModel: ObservableObject {
     @Published private(set) var findings: [ProtectionFinding] = []
     @Published var selectedIDs: Set<String> = []
     @Published private(set) var isScanning = false
+    @Published private(set) var scanStartedAt: Date?
     @Published private(set) var lastScan: Date?
     @Published var backgroundEnabled = UserDefaults.standard.bool(forKey: "backgroundProtection") {
         didSet {
@@ -35,6 +36,7 @@ final class ProtectionViewModel: ObservableObject {
     func scan(manual: Bool = true) {
         guard !isScanning else { return }
         isScanning = true
+        scanStartedAt = Date()
         if manual { message = nil }
         scanTask = Task {
             do {
@@ -47,7 +49,10 @@ final class ProtectionViewModel: ObservableObject {
             } catch {
                 if manual { message = error.localizedDescription }
             }
-            isScanning = false
+            if !Task.isCancelled {
+                isScanning = false
+                scanStartedAt = nil
+            }
         }
     }
 
@@ -55,14 +60,23 @@ final class ProtectionViewModel: ObservableObject {
         scanTask?.cancel()
         scanTask = nil
         isScanning = false
+        scanStartedAt = nil
+    }
+
+    func selectAll() {
+        selectedIDs = Set(findings.map(\.id))
+    }
+
+    func clearSelection() {
+        selectedIDs = []
     }
 
     func trashSelected() async {
         let selected = findings.filter { selectedIDs.contains($0.id) }
         guard !selected.isEmpty else { return }
         let result = await trash.trash(selected.map { ($0.url, 0) })
-        let paths = Set(result.movedURLs.map(\.path))
-        findings.removeAll { paths.contains($0.url.path) }
+        let paths = Set(result.movedURLs.map(\.standardizedFileURL.path))
+        findings.removeAll { paths.contains($0.url.standardizedFileURL.path) }
         selectedIDs = []
         message = "\(result.movedURLs.count) Objekte in den Papierkorb bewegt. Bereits laufende Prozesse müssen gegebenenfalls separat beendet werden."
         if !result.errors.isEmpty { message = result.errors.joined(separator: "\n") }

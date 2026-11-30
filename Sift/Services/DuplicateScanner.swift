@@ -18,6 +18,24 @@ struct DuplicateScanResult: Sendable {
     let wasTruncated: Bool
 }
 
+enum DuplicateScanActivity: Equatable, Sendable {
+    case listing
+    case hashing(done: Int, total: Int)
+    case analyzingImages(done: Int, total: Int)
+    case comparing(done: Int, total: Int)
+    case finishing
+
+    var title: String {
+        switch self {
+        case .listing: "Ordner wird gelesen …"
+        case .hashing(let done, let total): "Inhalte werden verglichen · \(done.formatted()) von \(total.formatted())"
+        case .analyzingImages(let done, let total): "Bildmerkmale werden berechnet · \(done.formatted()) von \(total.formatted())"
+        case .comparing(let done, let total): "Bilder werden verglichen · \(done.formatted()) von \(total.formatted())"
+        case .finishing: "Ergebnisse werden sortiert …"
+        }
+    }
+}
+
 actor DuplicateScanner {
     static let exactCandidateLimit = 50_000
 
@@ -26,15 +44,21 @@ actor DuplicateScanner {
     func scan(
         root: URL,
         mode: DuplicateMode,
-        candidateLimit: Int = DuplicateScanner.exactCandidateLimit
+        candidateLimit: Int = DuplicateScanner.exactCandidateLimit,
+        onActivity: (@Sendable (DuplicateScanActivity) -> Void)? = nil
     ) async throws -> DuplicateScanResult {
         switch mode {
-        case .exact: try await exactDuplicates(root: root, candidateLimit: candidateLimit)
-        case .similar: try await similarImages(root: root)
+        case .exact: try await exactDuplicates(root: root, candidateLimit: candidateLimit, onActivity: onActivity)
+        case .similar: try await similarImages(root: root, onActivity: onActivity)
         }
     }
 
-    private func exactDuplicates(root: URL, candidateLimit: Int) async throws -> DuplicateScanResult {
+    private func exactDuplicates(
+        root: URL,
+        candidateLimit: Int,
+        onActivity: (@Sendable (DuplicateScanActivity) -> Void)?
+    ) async throws -> DuplicateScanResult {
+        onActivity?(.listing)
         let limit = max(1, candidateLimit)
         var bySize: [Int64: [FileEntry]] = [:]
         var count = 0
@@ -50,13 +74,21 @@ actor DuplicateScanner {
             wasTruncated = true
         }
         try Task.checkCancellation()
+
+        let candidateGroups = bySize.values.filter { $0.count > 1 }
+        let totalToHash = candidateGroups.reduce(0) { $0 + $1.count }
+        var hashed = 0
         var groups: [DuplicateGroup] = []
-        for candidates in bySize.values where candidates.count > 1 {
+        for candidates in candidateGroups {
             var byHash: [String: [FileEntry]] = [:]
             for entry in candidates {
                 try Task.checkCancellation()
                 guard let digest = try sha256(of: entry.url) else { continue }
                 byHash[digest, default: []].append(entry)
+                hashed += 1
+                if hashed.isMultiple(of: 50) || hashed == totalToHash {
+                    onActivity?(.hashing(done: hashed, total: totalToHash))
+                }
             }
             for (hash, files) in byHash where files.count > 1 {
                 groups.append(DuplicateGroup(id: hash, files: files.sorted {
@@ -64,6 +96,7 @@ actor DuplicateScanner {
                 }))
             }
         }
+        onActivity?(.finishing)
         return DuplicateScanResult(
             groups: groups.sorted { $0.redundantBytes > $1.redundantBytes },
             candidateCount: count,
@@ -71,7 +104,11 @@ actor DuplicateScanner {
         )
     }
 
-    private func similarImages(root: URL) async throws -> DuplicateScanResult {
+    private func similarImages(
+        root: URL,
+        onActivity: (@Sendable (DuplicateScanActivity) -> Void)?
+    ) async throws -> DuplicateScanResult {
+        onActivity?(.listing)
         let imageTypes: Set<String> = ["jpg", "jpeg", "png", "heic", "heif", "tif", "tiff", "bmp", "gif", "webp"]
         var entries: [FileEntry] = []
         var total = 0
@@ -84,8 +121,11 @@ actor DuplicateScanner {
         try Task.checkCancellation()
 
         var prints: [(entry: FileEntry, print: VNFeaturePrintObservation)] = []
-        for entry in entries {
+        for (index, entry) in entries.enumerated() {
             try Task.checkCancellation()
+            if index.isMultiple(of: 10) || index == entries.count - 1 {
+                onActivity?(.analyzingImages(done: index + 1, total: entries.count))
+            }
             guard let image = thumbnail(for: entry.url),
                   let observation = featurePrint(for: image) else { continue }
             prints.append((entry, observation))
@@ -106,15 +146,22 @@ actor DuplicateScanner {
         }
 
         if prints.count > 1 {
+            let totalPairs = prints.count * (prints.count - 1) / 2
+            var compared = 0
             for lhs in 0..<(prints.count - 1) {
                 try Task.checkCancellation()
                 for rhs in (lhs + 1)..<prints.count {
+                    compared += 1
+                    if compared.isMultiple(of: 1_000) {
+                        onActivity?(.comparing(done: compared, total: totalPairs))
+                    }
                     guard Calendar.current.isDate(prints[lhs].entry.modifiedAt, inSameDayAs: prints[rhs].entry.modifiedAt) else { continue }
                     var distance = Float(0)
                     try prints[lhs].print.computeDistance(&distance, to: prints[rhs].print)
                     if distance < 8 { join(lhs, rhs) }
                 }
             }
+            onActivity?(.comparing(done: totalPairs, total: totalPairs))
         }
 
         var grouped: [Int: [FileEntry]] = [:]
@@ -125,6 +172,7 @@ actor DuplicateScanner {
             let sorted = files.sorted { $0.modifiedAt < $1.modifiedAt }
             return DuplicateGroup(id: "similar-" + (sorted.first?.id ?? UUID().uuidString), files: sorted)
         }.sorted { $0.redundantBytes > $1.redundantBytes }
+        onActivity?(.finishing)
         return DuplicateScanResult(groups: groups, candidateCount: total, wasTruncated: total > entries.count)
     }
 

@@ -128,6 +128,19 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
 
+## 2026-11-30 — folder scan, bulk selection and scan feedback (0.1.5)
+
+- **Speicher bereinigen** now has a segmented scan area: safe standard locations or one user-selected folder. The folder scan finds `Caches` containers, `.log/.ips/.crash/.diag` files, `.download/.crdownload/.part` older than 24 hours and unmounted `.dmg` older than 30 days. `FileSafety.canScanFolder` refuses `/`, `/System`, `/Library`, `/Applications`, `/usr`, `/bin`, `/sbin`, `/private`, `/dev` and `/cores`.
+- Bulk selection is explicit in cleanup, large files, duplicates and protection. "Alle auswählen" applies to the current filter; no item is selected automatically. A persistent bottom bar shows count, bytes, Trash progress and the action.
+- Scan progress is reported by `CleanupScanner`, `LargeFileScanner` and `DuplicateScanner`, and rendered by `ScanActivityBanner` with phase text, processed count, elapsed time and a Reduce-Motion-aware sweep.
+- `AppModel` now owns the duplicate, large-file and document-version models, so results and selections survive sidebar navigation. `RootView` no longer resets the detail view on every selection change.
+- New unit tests: `testFileSafetyAllowsUserFoldersButBlocksSystemRoots`, `testCleanupScannerFindsCandidatesInSingleFolder`, `testCleanupScannerFolderLimitTruncates`, `testCleanupScannerRefusesSystemFolder`. **34 unit tests pass, 0 failures**.
+- Debug and Release builds succeeded. Universal Release **0.1.5 (build 6)**, `x86_64 arm64`, ad-hoc signature verified.
+- `hdiutil verify` passed for `dist/Sift-0.1.5-beta.dmg`; SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
+- Installed `/Applications/Sift.app` is **0.1.5 (build 6)** and stayed running after launch. The previous 0.1.4 app was moved to `~/.Trash/`.
+- **UI tests not executed:** the runner failed before bootstrap with `Timed out while enabling automation mode` on repeated attempts. The five committed UI tests, including the new `testCleanupShowsScanScopeControl`, remain unverified in this session.
+- Not exercised: choosing a real folder through `NSOpenPanel`, trashing a large real selection, and UI automation.
+
 ## 0.1.4 beta release verification (2026-11-30)
 
 - `gh release view v0.1.4-beta` confirms a public prerelease with `Sift-0.1.4-beta.dmg` (5,574,326 bytes) and the checksum file. GitHub reports `sha256:c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DuplicatesView: View {
-    @StateObject private var model = DuplicatesViewModel()
+    @ObservedObject var model: DuplicatesViewModel
     @State private var confirmTrash = false
 
     var body: some View {
@@ -18,40 +18,52 @@ struct DuplicatesView: View {
                         HStack(spacing: 12) {
                             Button(model.rootURL == nil ? "Ordner auswählen" : "Anderen Ordner wählen", action: model.chooseFolder)
                                 .buttonStyle(SecondaryButtonStyle())
+                                .disabled(model.isScanning || model.isTrashing)
                             if let root = model.rootURL {
                                 Label(root.path, systemImage: "folder")
                                     .font(Typo.caption).foregroundStyle(Theme.secondaryInk)
                                     .lineLimit(1).truncationMode(.middle)
+                                    .layoutPriority(1)
+                            } else {
+                                Text("Wähle einen Projekt-, Bilder- oder Dokumentenordner.")
+                                    .font(Typo.caption).foregroundStyle(Theme.tertiaryInk)
                             }
-                            Spacer()
+                            Spacer(minLength: 8)
                         }
-                        HStack {
+
+                        Divider()
+
+                        HStack(spacing: 12) {
                             Picker("Erkennung", selection: $model.mode) {
                                 ForEach(DuplicateMode.allCases) { Text($0.title).tag($0) }
                             }
                             .pickerStyle(.segmented)
+                            .labelsHidden()
                             .frame(maxWidth: 380)
-                            .onChange(of: model.mode) { _, _ in
-                                model.resultMessage = nil
-                            }
-                            Spacer()
+                            .disabled(model.isScanning || model.isTrashing)
+                            Spacer(minLength: 8)
                             Button {
                                 model.scan()
                             } label: {
                                 Label("Durchsuchen", systemImage: "magnifyingglass")
                             }
                             .buttonStyle(PrimaryButtonStyle())
-                            .disabled(model.rootURL == nil || model.isScanning)
-                            if model.isScanning { Button("Abbrechen", action: model.cancel) }
-                        }
-                        if model.isScanning {
-                            HStack(spacing: 10) {
-                                ProgressView().controlSize(.small)
-                                Text(model.mode == .exact ? "Dateigrößen und Inhalte werden verglichen …" : "Bildmerkmale werden lokal verglichen …")
-                                    .font(Typo.caption).foregroundStyle(Theme.secondaryInk)
+                            .disabled(model.rootURL == nil || model.isScanning || model.isTrashing)
+                            if model.isScanning {
+                                Button("Abbrechen", action: model.cancel)
+                                    .buttonStyle(SecondaryButtonStyle())
                             }
                         }
                     }
+                }
+
+                if model.isScanning {
+                    ScanActivityBanner(
+                        title: model.scanActivity,
+                        detail: model.rootURL.map { "Ordner: \($0.lastPathComponent)" } ?? "Lokaler Vergleich",
+                        startedAt: model.scanStartedAt
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
                 if let result = model.result {
@@ -59,20 +71,21 @@ struct DuplicatesView: View {
                     if result.groups.isEmpty {
                         Card { EmptyState(symbol: "checkmark.circle", title: "Keine Gruppen gefunden", message: "Im ausgewählten Ordner fand Sift keine passenden Dateien.") }
                     } else {
-                        HStack {
+                        HStack(spacing: 10) {
                             Button("Empfohlene Kopien auswählen", action: model.selectSuggested)
-                            Button("Auswahl aufheben") { model.selectedIDs = [] }
-                            Spacer()
-                            Text("\(model.selectedIDs.count) Dateien · \(Format.bytes(model.selectedBytes))")
-                                .font(Typo.footnote).monospacedDigit().foregroundStyle(Theme.secondaryInk)
-                            Button("In den Papierkorb") { confirmTrash = true }
-                                .buttonStyle(PrimaryButtonStyle())
+                                .disabled(model.isTrashing)
+                            Button("Auswahl aufheben", action: model.clearSelection)
                                 .disabled(model.selectedIDs.isEmpty || model.isTrashing)
+                            Spacer(minLength: 12)
+                            Text("\(model.selectedIDs.count) Dateien ausgewählt")
+                                .font(Typo.footnote).monospacedDigit().foregroundStyle(Theme.secondaryInk)
                         }
                         .font(Typo.caption)
+
                         ForEach(result.groups) { group in
                             groupCard(group)
                         }
+
                         if let message = model.resultMessage {
                             InlineMessage(text: message, symbol: "trash")
                         }
@@ -88,13 +101,30 @@ struct DuplicatesView: View {
                 }
             }
             .pagePadding()
+            .animation(.easeInOut(duration: 0.2), value: model.isScanning)
         }
         .background(Theme.background)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.result != nil {
+                SelectionActionBar(
+                    count: model.selectedIDs.count,
+                    bytes: model.selectedBytes,
+                    detail: model.isTrashing
+                        ? "\(model.trashCompleted) von \(model.trashTotal) bewegt …"
+                        : model.resultMessage,
+                    isBusy: model.isTrashing,
+                    actionTitle: "In den Papierkorb",
+                    onClear: { model.clearSelection() }
+                ) {
+                    confirmTrash = true
+                }
+            }
+        }
         .alert("Duplikate in den Papierkorb bewegen?", isPresented: $confirmTrash) {
             Button("Abbrechen", role: .cancel) {}
             Button("\(Format.bytes(model.selectedBytes)) bewegen") { Task { await model.trashSelected() } }
         } message: {
-            Text("Prüfe die Auswahl. Sift bewegt nur markierte Dateien in den Papierkorb.")
+            Text("\(model.selectedIDs.count) Dateien · \(Format.bytes(model.selectedBytes)) werden in den Papierkorb bewegt. Prüfe die Auswahl vor dem Fortfahren.")
         }
         .alert("Hinweis", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
             Button("OK") { model.errorMessage = nil }
@@ -119,19 +149,22 @@ struct DuplicatesView: View {
     private func groupCard(_ group: DuplicateGroup) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
+                HStack(spacing: 12) {
                     Text("\(group.files.count) Dateien").font(Typo.headline).foregroundStyle(Theme.ink)
-                    Spacer()
+                    Spacer(minLength: 12)
                     Text("\(Format.bytes(group.redundantBytes)) als Kopien").font(Typo.caption).foregroundStyle(Theme.secondaryInk)
+                    Button("Kopien auswählen") { model.selectCopies(in: group) }
+                        .buttonStyle(.plain)
+                        .font(Typo.caption)
+                        .foregroundStyle(Theme.accent)
+                        .disabled(model.isTrashing)
+                        .accessibilityHint("Wählt alle Dateien dieser Gruppe außer der ältesten aus")
                 }
                 ForEach(group.files) { file in
                     HStack(spacing: 14) {
                         Toggle("", isOn: Binding(
                             get: { model.selectedIDs.contains(file.id) },
-                            set: { selected in
-                                if selected { model.selectedIDs.insert(file.id) }
-                                else { model.selectedIDs.remove(file.id) }
-                            }
+                            set: { model.setSelected(file.id, selected: $0) }
                         ))
                         .toggleStyle(.checkbox).labelsHidden()
                         .accessibilityLabel("\(file.name) auswählen")

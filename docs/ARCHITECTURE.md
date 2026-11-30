@@ -4,14 +4,16 @@
 
 - `SiftApp` registers Neo Grotesque and injects `AppModel`.
 - `RootView` uses a grouped native `NavigationSplitView`; section models are value enums.
-- `AppModel` owns storage and the cleanup/protection models that feed dashboard tips.
+- `AppModel` owns storage and the cleanup, protection, duplicate, large-file and document-version models so scan results and selections survive sidebar navigation.
 - Feature views own task-local models where state need not survive navigation.
 
 ## Scanning
 
 Scanners are actors so directory traversal and hashing do not block the main actor. Results cross back as Sendable structs. File enumeration skips hidden files, symlinks and package descendants where appropriate. Exact duplicate hashing reads at most 1 MiB per chunk; an exact scan stops after 50,000 candidate files and reports truncation. Similar image analysis uses 256-pixel thumbnails and caps Vision input at 400 images, reporting truncation.
 
-`CleanupScanner` treats immediate cache/log children as single Trash targets, avoiding parent/child double selection. Running app bundle identifiers are excluded. Broken downloads must be at least 24 hours old. DMGs must be at least 30 days old and absent from `hdiutil info -plist`.
+`CleanupScanner` treats immediate cache/log children as single Trash targets, avoiding parent/child double selection. Running app bundle identifiers are excluded. Broken downloads must be at least 24 hours old. DMGs must be at least 30 days old and absent from `hdiutil info -plist`. A second mode scans one user-selected folder: it lists cache containers named `Caches`, log/ips/crash/diag files, partial downloads and eligible DMGs, stops at 20,000 candidates and refuses system roots through `FileSafety.canScanFolder`.
+
+Scanners report typed phase and count callbacks; the UI renders a Reduce-Motion-aware sweep banner with elapsed time and keeps the previous result visible during a rescan. Results can be selected in bulk, but nothing is selected automatically.
 
 `LargeFileScanner` uses allocated file size and access/modification dates. It supports three bounded scopes: large-or-old, small files up to a chosen maximum, and all files. Results stop at 100,000 matches and report truncation. The view filters the returned entries locally by file-type category, size band, age and name, and shows per-type counts and bytes; clicking a top-level folder filters the list and narrows the type totals to that folder. File classification uses common extension sets first, then `UTType`. `DocumentVersionsService` uses only NSFileVersion, never direct access to `/.DocumentRevisions-V100`.
 
@@ -45,7 +47,7 @@ Exceptions:
 
 ## UI and accessibility
 
-`Theme.swift` owns colors, type and shared components. Light/dark use dynamic NSColor. Liquid Glass is availability-gated to macOS 26 and has a flat fallback. All mutable lists use explicit toggles and native alerts/sheets. Reduce Motion affects ring and press animation.
+`Theme.swift` and `ScanComponents.swift` own colors, type, scan banners and the persistent selection action bar. Light/dark use dynamic NSColor. Liquid Glass is availability-gated to macOS 26 and has a flat fallback. All mutable lists use explicit toggles and native alerts/sheets. Reduce Motion affects ring, press and scan-bar animation.
 
 ## Testing
 

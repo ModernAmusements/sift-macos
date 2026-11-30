@@ -148,6 +148,90 @@ final class SiftTests: XCTestCase {
         XCTAssertTrue(FileSafety.canTrash(file))
     }
 
+    func testFileSafetyAllowsUserFoldersButBlocksSystemRoots() throws {
+        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/")))
+        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/System")))
+        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/Applications")))
+        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/usr/local")))
+
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftScan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        XCTAssertTrue(FileSafety.canScanFolder(root))
+    }
+
+    func testCleanupScannerFindsCandidatesInSingleFolder() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftFolderScan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let caches = root.appendingPathComponent("Caches")
+        try FileManager.default.createDirectory(at: caches, withIntermediateDirectories: true)
+        try Data(repeating: 1, count: 2_048).write(to: caches.appendingPathComponent("blob.bin"))
+        try Data("log".utf8).write(to: root.appendingPathComponent("session.log"))
+        try Data("partial".utf8).write(to: root.appendingPathComponent("movie.download"))
+        try Data(repeating: 2, count: 4_096).write(to: root.appendingPathComponent("old.dmg"))
+        try Data(repeating: 3, count: 4_096).write(to: root.appendingPathComponent("recent.dmg"))
+        try Data("notes".utf8).write(to: root.appendingPathComponent("notes.txt"))
+
+        let oldDownload = Date().addingTimeInterval(-3 * 24 * 60 * 60)
+        try FileManager.default.setAttributes([.modificationDate: oldDownload], ofItemAtPath: root.appendingPathComponent("movie.download").path)
+        let oldImage = Date().addingTimeInterval(-40 * 24 * 60 * 60)
+        try FileManager.default.setAttributes([.modificationDate: oldImage], ofItemAtPath: root.appendingPathComponent("old.dmg").path)
+        try FileManager.default.setAttributes([.modificationDate: oldImage], ofItemAtPath: root.appendingPathComponent("recent.dmg").path)
+        try FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: root.appendingPathComponent("recent.dmg").path)
+
+        let report = try await CleanupScanner().scan(
+            scope: .folder,
+            folder: root,
+            categories: Set(CleanupCategory.allCases),
+            runningBundleIdentifiers: []
+        )
+
+        let names = Set(report.items.map(\.name))
+        XCTAssertTrue(names.contains("Caches"))
+        XCTAssertTrue(names.contains("session.log"))
+        XCTAssertTrue(names.contains("movie.download"))
+        XCTAssertTrue(names.contains("old.dmg"))
+        XCTAssertFalse(names.contains("recent.dmg"))
+        XCTAssertFalse(names.contains("notes.txt"))
+        XCTAssertEqual(Set(report.items.map(\.category)), [.caches, .logs, .brokenDownloads, .diskImages])
+        XCTAssertFalse(report.wasTruncated)
+    }
+
+    func testCleanupScannerFolderLimitTruncates() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftFolderLimit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        for name in ["a.log", "b.log", "c.log"] {
+            try Data("log".utf8).write(to: root.appendingPathComponent(name))
+        }
+
+        let report = try await CleanupScanner().scan(
+            scope: .folder,
+            folder: root,
+            categories: [.logs],
+            runningBundleIdentifiers: [],
+            candidateLimit: 2
+        )
+        XCTAssertTrue(report.wasTruncated)
+        XCTAssertEqual(report.items.count, 2)
+    }
+
+    func testCleanupScannerRefusesSystemFolder() async {
+        do {
+            _ = try await CleanupScanner().scan(
+                scope: .folder,
+                folder: URL(fileURLWithPath: "/System"),
+                categories: Set(CleanupCategory.allCases),
+                runningBundleIdentifiers: []
+            )
+            XCTFail("Expected the system folder to be refused")
+        } catch {
+            XCTAssertNotNil(error.localizedDescription)
+        }
+    }
+
     func testFileSystemSkipsSymbolicLinkDirectories() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftSymlinks-\(UUID().uuidString)")
         let real = root.appendingPathComponent("real")

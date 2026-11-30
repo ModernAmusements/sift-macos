@@ -6,7 +6,8 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 
 | Requested capability | Sift implementation |
 | --- | --- |
-| Space cleanup | User caches/logs, crash reports, broken downloads, old unmounted DMGs; selected items move to Trash |
+| Space cleanup | User caches/logs, crash reports, broken downloads, old unmounted DMGs; optional scan of one chosen folder; selected items move to Trash |
+| Bulk selection | Select all filtered findings in cleanup, large-file, duplicate and protection scans without clicking every row; a persistent action bar keeps count/bytes and the Trash action visible |
 | Personalized cleanup tips | Dashboard rules use measured free space, largest cleanup category and latest protection result |
 | Search & filter files | User-selected folder; scopes for large/old, small, or all files; size, file-type, age and name filters; per-folder and per-type totals; scans capped at 100,000 matches with visible truncation |
 | Duplicate finder | Equal-size + streamed full SHA-256 groups; oldest keeper suggested, no automatic selection; exact scans stop at 50,000 candidates with visible truncation |
@@ -38,7 +39,7 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 
 ## Experience
 
-The main window answers “how full is the disk, what should I look at next?” Three local tips lead to concrete tools. Every list has empty/loading/error states, every destructive choice shows the selected count/bytes, and all copy distinguishes Trash moves from measured reclaimed space.
+The main window answers “how full is the disk, what should I look at next?” Three local tips lead to concrete tools. Every list has empty/loading/error states; long scans show an animated progress banner with elapsed time, phase copy and a cancel action. Every destructive choice shows the selected count/bytes, and all copy distinguishes Trash moves from measured reclaimed space. Bulk selection is explicit, filtered and never automatic.
 
 ## Requirements
 

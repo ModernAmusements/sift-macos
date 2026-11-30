@@ -44,6 +44,19 @@ final class SiftUITests: XCTestCase {
     }
 
     @MainActor
+    func testCleanupShowsScanScopeControl() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let cleanup = app.descendants(matching: .any)["sidebar-cleanup"].firstMatch
+        XCTAssertTrue(cleanup.waitForExistence(timeout: 10))
+        cleanup.click()
+        XCTAssertTrue(app.staticTexts["Scan-Bereich"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Ein Ordner"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["Standardorte"].firstMatch.exists)
+    }
+
+    @MainActor
     func testCleanupStartsWithNoDestructiveSelection() {
         let app = XCUIApplication()
         app.launch()

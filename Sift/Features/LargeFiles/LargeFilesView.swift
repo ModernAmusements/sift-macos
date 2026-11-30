@@ -43,16 +43,16 @@ final class LargeFilesViewModel: ObservableObject {
     @Published var smallMaximumMegabytes = 10.0
     @Published var unusedYears = 2.0
     @Published var searchText = "" {
-        didSet { applyFilters() }
+        didSet { applyFiltersIfNeeded() }
     }
     @Published var sizeFilter: FileSizeFilter = .all {
-        didSet { applyFilters() }
+        didSet { applyFiltersIfNeeded() }
     }
     @Published var ageFilter: FileAgeFilter = .all {
-        didSet { applyFilters() }
+        didSet { applyFiltersIfNeeded() }
     }
     @Published var selectedTypes: Set<FileTypeCategory> = Set(FileTypeCategory.allCases) {
-        didSet { applyFilters() }
+        didSet { applyFiltersIfNeeded() }
     }
     @Published private(set) var allFiles: [FileEntry] = []
     @Published private(set) var visibleFiles: [FileEntry] = []
@@ -63,17 +63,28 @@ final class LargeFilesViewModel: ObservableObject {
     @Published var selectedIDs: Set<String> = []
     @Published private(set) var hasScanned = false
     @Published private(set) var isScanning = false
+    @Published private(set) var isTrashing = false
+    @Published private(set) var scanActivity = ""
+    @Published private(set) var scanStartedAt: Date?
+    @Published private(set) var lastScanAt: Date?
+    @Published private(set) var trashCompleted = 0
+    @Published private(set) var trashTotal = 0
     @Published var message: String?
 
     private var typesByID: [String: FileTypeCategory] = [:]
     private var foldersByID: [String: String] = [:]
+    private var sizesByID: [String: Int64] = [:]
     private let scanner = LargeFileScanner()
     private let trash = TrashService()
     private var task: Task<Void, Never>?
+    private var activeScanID: UUID?
+    private var suppressFilterUpdates = false
 
     var selectedBytes: Int64 {
-        visibleFiles.filter { selectedIDs.contains($0.id) }.reduce(0) { $0 + $1.sizeBytes }
+        selectedIDs.reduce(0) { $0 + (sizesByID[$1] ?? 0) }
     }
+
+    var selectedCount: Int { selectedIDs.count }
 
     var scannedBytes: Int64 {
         allFiles.reduce(0) { $0 + $1.sizeBytes }
@@ -95,18 +106,26 @@ final class LargeFilesViewModel: ObservableObject {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
         panel.prompt = "Auswählen"
         panel.directoryURL = rootURL ?? FileManager.default.homeDirectoryForCurrentUser
-        if panel.runModal() == .OK {
-            rootURL = panel.url
-            clearResults()
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard FileSafety.canScanFolder(url) else {
+            message = "Systemordner werden aus Sicherheitsgründen nicht durchsucht. Wähle einen Benutzer- oder Projektordner."
+            return
         }
+        rootURL = url
+        clearResults()
     }
 
     func scan() {
         guard let root = rootURL, !isScanning else { return }
         isScanning = true
         message = nil
+        scanActivity = "Ordner wird gelesen …"
+        scanStartedAt = Date()
+        let scanID = UUID()
+        activeScanID = scanID
 
         var criteria = LargeFileCriteria()
         switch scope {
@@ -129,24 +148,43 @@ final class LargeFilesViewModel: ObservableObject {
 
         task = Task {
             do {
-                let result = try await scanner.scan(root: root, criteria: criteria)
-                guard !Task.isCancelled else { return }
+                let result = try await scanner.scan(
+                    root: root,
+                    criteria: criteria,
+                    onProgress: { [weak self] count in
+                        Task { @MainActor [weak self] in
+                            guard let self, self.isScanning, self.activeScanID == scanID else { return }
+                            self.scanActivity = "\(count.formatted()) Dateien gelesen …"
+                        }
+                    }
+                )
+                guard !Task.isCancelled, activeScanID == scanID else { return }
                 allFiles = result.files
                 wasTruncated = result.wasTruncated
                 hasScanned = true
+                lastScanAt = Date()
                 selectedIDs = []
                 rebuildSummaries()
                 applyFilters()
             } catch {
                 if !(error is CancellationError) { message = error.localizedDescription }
             }
-            isScanning = false
+            if activeScanID == scanID {
+                isScanning = false
+                scanActivity = ""
+                scanStartedAt = nil
+                activeScanID = nil
+            }
         }
     }
 
     func cancel() {
         task?.cancel()
+        task = nil
+        activeScanID = nil
         isScanning = false
+        scanActivity = ""
+        scanStartedAt = nil
     }
 
     func toggleType(_ type: FileTypeCategory) {
@@ -175,25 +213,59 @@ final class LargeFilesViewModel: ObservableObject {
     }
 
     func resetFilters() {
+        suppressFilterUpdates = true
         searchText = ""
         sizeFilter = .all
         ageFilter = .all
         selectedTypes = Set(FileTypeCategory.allCases)
         selectedFolder = nil
+        suppressFilterUpdates = false
         rebuildSummaries()
         applyFilters()
     }
 
+    func setSelected(_ id: String, selected: Bool) {
+        if selected {
+            selectedIDs.insert(id)
+        } else {
+            selectedIDs.remove(id)
+        }
+    }
+
+    func selectAllVisible() {
+        selectedIDs.formUnion(visibleFiles.map(\.id))
+    }
+
+    func clearSelection() {
+        selectedIDs = []
+    }
+
     func trashSelected() async {
+        guard !selectedIDs.isEmpty, !isTrashing else { return }
         let selected = visibleFiles.filter { selectedIDs.contains($0.id) }
-        let result = await trash.trash(selected.map { ($0.url, $0.sizeBytes) })
-        let paths = Set(result.movedURLs.map(\.path))
+        guard !selected.isEmpty else { return }
+        isTrashing = true
+        trashCompleted = 0
+        trashTotal = selected.count
+        let result = await trash.trash(
+            selected.map { ($0.url, $0.sizeBytes) },
+            onProgress: { [weak self] done, total in
+                Task { @MainActor [weak self] in
+                    self?.trashCompleted = done
+                    self?.trashTotal = total
+                }
+            }
+        )
+        let paths = Set(result.movedURLs.map(\.standardizedFileURL.path))
         allFiles.removeAll { paths.contains($0.id) }
         selectedIDs.subtract(paths)
         rebuildSummaries()
         applyFilters()
         message = "\(Format.bytes(result.movedBytes)) in den Papierkorb bewegt."
         if !result.errors.isEmpty { message = result.errors.joined(separator: "\n") }
+        isTrashing = false
+        trashCompleted = 0
+        trashTotal = 0
     }
 
     private func clearResults() {
@@ -203,9 +275,11 @@ final class LargeFilesViewModel: ObservableObject {
         folderSummaries = []
         typesByID = [:]
         foldersByID = [:]
+        sizesByID = [:]
         selectedFolder = nil
         wasTruncated = false
         hasScanned = false
+        lastScanAt = nil
         selectedIDs = []
     }
 
@@ -213,6 +287,7 @@ final class LargeFilesViewModel: ObservableObject {
         guard let root = rootURL else {
             typesByID = [:]
             foldersByID = [:]
+            sizesByID = [:]
             typeSummaries = []
             folderSummaries = []
             selectedFolder = nil
@@ -237,6 +312,7 @@ final class LargeFilesViewModel: ObservableObject {
             self.selectedFolder = nil
         }
 
+        sizesByID = Dictionary(uniqueKeysWithValues: allFiles.map { ($0.id, $0.sizeBytes) })
         typesByID = Dictionary(uniqueKeysWithValues: allFiles.map {
             ($0.id, FileTypeCategory.category(for: $0.url))
         })
@@ -254,6 +330,11 @@ final class LargeFilesViewModel: ObservableObject {
                 bytes: files.reduce(0) { $0 + $1.sizeBytes }
             )
         }.sorted { $0.bytes > $1.bytes }
+    }
+
+    private func applyFiltersIfNeeded() {
+        guard !suppressFilterUpdates else { return }
+        applyFilters()
     }
 
     private func applyFilters() {
@@ -274,7 +355,7 @@ final class LargeFilesViewModel: ObservableObject {
 }
 
 struct LargeFilesView: View {
-    @StateObject private var model = LargeFilesViewModel()
+    @ObservedObject var model: LargeFilesViewModel
     @State private var confirm = false
 
     var body: some View {
@@ -287,6 +368,15 @@ struct LargeFilesView: View {
                 )
 
                 scanCard
+
+                if model.isScanning {
+                    ScanActivityBanner(
+                        title: model.scanActivity,
+                        detail: model.rootURL.map { "Ordner: \($0.lastPathComponent)" } ?? "Dateigrößen, Typen und Zugriffsdaten werden gelesen.",
+                        startedAt: model.scanStartedAt
+                    )
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
 
                 if model.hasScanned {
                     filterCard
@@ -310,37 +400,74 @@ struct LargeFilesView: View {
                 if let message = model.message { InlineMessage(text: message) }
             }
             .pagePadding()
+            .animation(.easeInOut(duration: 0.2), value: model.isScanning)
         }
         .background(Theme.background)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.hasScanned {
+                SelectionActionBar(
+                    count: model.selectedCount,
+                    bytes: model.selectedBytes,
+                    detail: model.isTrashing
+                        ? "\(model.trashCompleted) von \(model.trashTotal) bewegt …"
+                        : (model.selectedCount == 0 ? "Alle auswählen markiert die aktuell gefilterten Dateien." : nil),
+                    isBusy: model.isTrashing,
+                    actionTitle: "In den Papierkorb",
+                    onClear: { model.clearSelection() }
+                ) {
+                    confirm = true
+                }
+            }
+        }
         .alert("Dateien in den Papierkorb bewegen?", isPresented: $confirm) {
             Button("Abbrechen", role: .cancel) {}
             Button("\(Format.bytes(model.selectedBytes)) bewegen") { Task { await model.trashSelected() } }
-        } message: { Text("Nur die ausgewählten Dateien werden bewegt.") }
+        } message: {
+            Text("\(model.selectedCount) Dateien · \(Format.bytes(model.selectedBytes)) werden in den Papierkorb bewegt. Du kannst sie dort wiederherstellen.")
+        }
     }
 
     private var scanCard: some View {
         Card {
-            VStack(spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
                     Button(model.rootURL == nil ? "Ordner auswählen" : "Ordner ändern", action: model.chooseFolder)
                         .buttonStyle(SecondaryButtonStyle())
+                        .disabled(model.isScanning || model.isTrashing)
                     if let root = model.rootURL {
-                        Text(root.path)
+                        Label(root.path, systemImage: "folder")
                             .font(Typo.caption)
                             .foregroundStyle(Theme.secondaryInk)
                             .lineLimit(1)
                             .truncationMode(.middle)
+                            .layoutPriority(1)
+                    } else {
+                        Text("Wähle einen Ordner für einen gezielten Scan.")
+                            .font(Typo.caption)
+                            .foregroundStyle(Theme.tertiaryInk)
                     }
-                    Spacer(minLength: 12)
+                    Spacer(minLength: 8)
+                    Button("Durchsuchen", action: model.scan)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(model.rootURL == nil || model.isScanning || model.isTrashing)
+                    if model.isScanning {
+                        Button("Abbrechen", action: model.cancel)
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
+                }
+
+                Divider()
+
+                HStack(spacing: 18) {
+                    Text("Umfang").font(Typo.caption).foregroundStyle(Theme.secondaryInk)
                     Picker("Umfang", selection: $model.scope) {
                         ForEach(LargeFileScope.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    .frame(width: 330)
-                    Button("Durchsuchen", action: model.scan)
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(model.rootURL == nil || model.isScanning)
-                    if model.isScanning { Button("Abbrechen", action: model.cancel) }
+                    .labelsHidden()
+                    .frame(maxWidth: 340)
+                    .disabled(model.isScanning || model.isTrashing)
+                    Spacer(minLength: 0)
                 }
 
                 HStack(spacing: 24) {
@@ -349,22 +476,23 @@ struct LargeFilesView: View {
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Groß ab \(Int(model.minimumMegabytes)) MB").font(Typo.footnote)
                             Slider(value: $model.minimumMegabytes, in: 25...2_000, step: 25)
-                                .frame(width: 190)
+                                .frame(minWidth: 150, idealWidth: 190, maxWidth: 220)
                         }
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Ungenutzt seit \(Int(model.unusedYears)) Jahren").font(Typo.footnote)
                             Slider(value: $model.unusedYears, in: 1...10, step: 1)
-                                .frame(width: 170)
+                                .frame(minWidth: 130, idealWidth: 170, maxWidth: 200)
                         }
                     case .small:
                         VStack(alignment: .leading, spacing: 8) {
                             Text("Klein bis \(Int(model.smallMaximumMegabytes)) MB").font(Typo.footnote)
                             Slider(value: $model.smallMaximumMegabytes, in: 1...100, step: 1)
-                                .frame(width: 230)
+                                .frame(minWidth: 170, idealWidth: 230, maxWidth: 280)
                         }
                         Text("Alle Dateien bis zu dieser Größe, unabhängig vom Alter.")
                             .font(Typo.caption)
                             .foregroundStyle(Theme.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     case .all:
                         Text("Alle Dateien im Ordner. Der Scan ist auf \(LargeFileScanner.candidateLimit.formatted()) Treffer begrenzt; filtere danach nach Größe, Typ oder Alter.")
                             .font(Typo.caption)
@@ -373,15 +501,7 @@ struct LargeFilesView: View {
                     }
                     Spacer(minLength: 0)
                 }
-
-                if model.isScanning {
-                    HStack(spacing: 10) {
-                        ProgressView().controlSize(.small)
-                        Text("Dateigrößen, Typen und Zugriffsdaten werden gelesen …")
-                            .font(Typo.caption)
-                            .foregroundStyle(Theme.secondaryInk)
-                    }
-                }
+                .disabled(model.isScanning || model.isTrashing)
 
                 if model.wasTruncated {
                     InlineMessage(
@@ -396,13 +516,15 @@ struct LargeFilesView: View {
     private var filterCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Ergebnisse filtern").font(Typo.title3)
-                    Spacer()
-                    Text("\(model.visibleFiles.count) von \(model.allFiles.count) Dateien · \(Format.bytes(model.scannedBytes))")
-                        .font(Typo.footnote)
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.secondaryInk)
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Ergebnisse filtern").font(Typo.title3)
+                        Text("\(model.visibleFiles.count) von \(model.allFiles.count) Dateien · \(Format.bytes(model.scannedBytes))")
+                            .font(Typo.footnote)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.secondaryInk)
+                    }
+                    Spacer(minLength: 12)
                     Button("Zurücksetzen") { model.resetFilters() }
                         .buttonStyle(.plain)
                         .font(Typo.caption)
@@ -410,21 +532,23 @@ struct LargeFilesView: View {
                         .disabled(!model.hasActiveFilters)
                 }
 
+                HStack(spacing: 7) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondaryInk)
+                    TextField("Dateiname filtern", text: $model.searchText)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(maxWidth: 320)
+                        .accessibilityLabel("Dateiname filtern")
+                    Spacer(minLength: 0)
+                }
+
                 HStack(spacing: 18) {
-                    HStack(spacing: 7) {
-                        Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondaryInk)
-                        TextField("Dateiname filtern", text: $model.searchText)
-                            .textFieldStyle(.roundedBorder)
-                            .frame(width: 200)
-                            .accessibilityLabel("Dateiname filtern")
-                    }
                     HStack(spacing: 6) {
                         Text("Größe").font(Typo.caption).foregroundStyle(Theme.secondaryInk)
                         Picker("Größe", selection: $model.sizeFilter) {
                             ForEach(FileSizeFilter.allCases) { Text($0.title).tag($0) }
                         }
                         .labelsHidden()
-                        .frame(width: 165)
+                        .frame(width: 175)
                     }
                     HStack(spacing: 6) {
                         Text("Alter").font(Typo.caption).foregroundStyle(Theme.secondaryInk)
@@ -432,7 +556,7 @@ struct LargeFilesView: View {
                             ForEach(FileAgeFilter.allCases) { Text($0.title).tag($0) }
                         }
                         .labelsHidden()
-                        .frame(width: 165)
+                        .frame(width: 175)
                     }
                     Spacer(minLength: 0)
                 }
@@ -556,19 +680,19 @@ struct LargeFilesView: View {
 
     private var resultsSection: some View {
         VStack(spacing: 16) {
-            HStack {
+            HStack(spacing: 10) {
                 SectionHeader(
                     title: "Ergebnisse",
                     detail: model.visibleFiles.count == model.allFiles.count
                         ? "\(model.allFiles.count) Dateien"
                         : "\(model.visibleFiles.count) von \(model.allFiles.count) Dateien"
                 )
-                Spacer()
-                Button("Auswahl aufheben") { model.selectedIDs = [] }
-                    .disabled(model.selectedIDs.isEmpty)
-                Button("In den Papierkorb") { confirm = true }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(model.selectedIDs.isEmpty)
+                Spacer(minLength: 12)
+                Button("Alle auswählen") { model.selectAllVisible() }
+                    .disabled(model.visibleFiles.isEmpty || model.isTrashing)
+                    .accessibilityHint("Wählt alle aktuell gefilterten Dateien aus")
+                Button("Auswahl aufheben", action: model.clearSelection)
+                    .disabled(model.selectedIDs.isEmpty || model.isTrashing)
             }
 
             if model.allFiles.isEmpty {
@@ -592,7 +716,10 @@ struct LargeFilesView: View {
                     LazyVStack(spacing: 0) {
                         ForEach(model.visibleFiles) { file in
                             HStack(spacing: 14) {
-                                Toggle("", isOn: binding(for: file)).toggleStyle(.checkbox).labelsHidden()
+                                Toggle("", isOn: binding(for: file))
+                                    .toggleStyle(.checkbox)
+                                    .labelsHidden()
+                                    .accessibilityLabel("\(file.name) auswählen")
                                 Image(systemName: model.type(for: file).symbol)
                                     .foregroundStyle(Theme.accent)
                                     .frame(width: 26)
@@ -617,10 +744,6 @@ struct LargeFilesView: View {
                         }
                     }
                 }
-                Text("Ausgewählt: \(model.visibleFiles.filter { model.selectedIDs.contains($0.id) }.count) Dateien · \(Format.bytes(model.selectedBytes))")
-                    .font(Typo.footnote)
-                    .monospacedDigit()
-                    .foregroundStyle(Theme.secondaryInk)
             }
         }
     }
@@ -634,8 +757,9 @@ struct LargeFilesView: View {
     }
 
     private func binding(for file: FileEntry) -> Binding<Bool> {
-        Binding(get: { model.selectedIDs.contains(file.id) }, set: { selected in
-            if selected { model.selectedIDs.insert(file.id) } else { model.selectedIDs.remove(file.id) }
-        })
+        Binding(
+            get: { model.selectedIDs.contains(file.id) },
+            set: { model.setSelected(file.id, selected: $0) }
+        )
     }
 }

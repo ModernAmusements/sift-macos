@@ -30,3 +30,6 @@
 - `LargeFileScanner` is metadata-only and now supports small/all-file scopes; 100,000 matches is a safe memory bound for the filter list. File-type classification is extension-first, with `UTType` as a fallback.
 - The 0.1.3 website deploy produced worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; production QA and the 0.1.3 DMG download matched the local artifact byte-for-byte.
 - The 0.1.4 website deploy produced worker version `2401123f-5db2-4609-adb0-8b0809a9354a`; production QA and the 0.1.4 DMG download matched the local artifact byte-for-byte.
+- On the 0.1.5 pass the UI runner failed before bootstrap in every attempt (`Timed out while enabling automation mode`), including after quitting a manually launched Sift and relaunching. A pending/misconfigured macOS accessibility automation grant is the likely host cause; it is not evidence that the new UI tests fail.
+- A typed callback from an actor (`@Sendable` phase/processed updates) is a clean way to drive SwiftUI scan banners without moving traversal to the main actor. Keep the callbacks throttled and ignore stale updates with a scan UUID.
+- Folder-scoped cleanup must reject system roots before enumeration; `FileSafety.canTrash` alone is not enough because scanning and trashing are different boundaries.

@@ -96,6 +96,15 @@ enum FileSafety {
         let appPath = Bundle.main.bundleURL.standardizedFileURL.path
         return path != appPath && !appPath.hasPrefix(path + "/")
     }
+
+    static func canScanFolder(_ url: URL) -> Bool {
+        let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+        guard path.hasPrefix("/"), path != "/" else { return false }
+        let blockedRoots = ["/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/private", "/dev", "/cores"]
+        return !blockedRoots.contains { blocked in
+            path == blocked || path.hasPrefix(blocked + "/")
+        }
+    }
 }
 
 struct TrashResult: Sendable {
@@ -105,11 +114,17 @@ struct TrashResult: Sendable {
 }
 
 actor TrashService {
-    func trash(_ items: [(url: URL, bytes: Int64)]) -> TrashResult {
+    func trash(
+        _ items: [(url: URL, bytes: Int64)],
+        onProgress: (@Sendable (Int, Int) -> Void)? = nil
+    ) -> TrashResult {
         var result = TrashResult()
-        for item in items {
+        for (index, item) in items.enumerated() {
             guard FileSafety.canTrash(item.url) else {
                 result.errors.append("\(item.url.lastPathComponent): geschützter Ort")
+                if index.isMultiple(of: 25) || index == items.count - 1 {
+                    onProgress?(index + 1, items.count)
+                }
                 continue
             }
             do {
@@ -119,7 +134,11 @@ actor TrashService {
             } catch {
                 result.errors.append("\(item.url.lastPathComponent): \(error.localizedDescription)")
             }
+            if index.isMultiple(of: 25) || index == items.count - 1 {
+                onProgress?(index + 1, items.count)
+            }
         }
+        if items.isEmpty { onProgress?(0, 0) }
         return result
     }
 }

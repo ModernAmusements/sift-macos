@@ -135,7 +135,6 @@ struct RootView: View {
             ZStack {
                 Theme.background.ignoresSafeArea()
                 detailView
-                    .id(selection)
             }
             .navigationTitle(selection?.title ?? "Sift")
         }
@@ -158,9 +157,9 @@ struct RootView: View {
         switch selection ?? .dashboard {
         case .dashboard: DashboardView(selection: $selection)
         case .cleanup: CleanupView(model: model.cleanup)
-        case .duplicates: DuplicatesView()
-        case .largeFiles: LargeFilesView()
-        case .documentVersions: DocumentVersionsView()
+        case .duplicates: DuplicatesView(model: model.duplicates)
+        case .largeFiles: LargeFilesView(model: model.largeFiles)
+        case .documentVersions: DocumentVersionsView(model: model.documentVersions)
         case .applications: ApplicationsView()
         case .updates: UpdatesView()
         case .performance: PerformanceView()

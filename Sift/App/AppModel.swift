@@ -7,6 +7,9 @@ final class AppModel: ObservableObject {
 
     let cleanup = CleanupViewModel()
     let protection = ProtectionViewModel()
+    let duplicates = DuplicatesViewModel()
+    let largeFiles = LargeFilesViewModel()
+    let documentVersions = DocumentVersionsViewModel()
 
     func refreshStorage() {
         Task {

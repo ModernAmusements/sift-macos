@@ -11,6 +11,34 @@ struct StorageSnapshot: Equatable, Sendable {
     }
 }
 
+enum CleanupScanScope: String, CaseIterable, Identifiable, Sendable {
+    case standardLocations
+    case folder
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .standardLocations: "Standardorte"
+        case .folder: "Ein Ordner"
+        }
+    }
+}
+
+enum CleanupScanActivity: Equatable, Sendable {
+    case checking(CleanupCategory)
+    case scanningFolder(Int)
+    case finishing
+
+    var title: String {
+        switch self {
+        case .checking(let category): "\(category.title) werden geprüft …"
+        case .scanningFolder(let count): "\(count.formatted()) Dateien geprüft …"
+        case .finishing: "Ergebnisse werden sortiert …"
+        }
+    }
+}
+
 enum CleanupCategory: String, CaseIterable, Identifiable, Sendable {
     case caches
     case logs
@@ -60,6 +88,8 @@ struct CleanableItem: Identifiable, Hashable, Sendable {
 struct CleanupReport: Equatable, Sendable {
     let items: [CleanableItem]
     let scannedAt: Date
+    var wasTruncated = false
+    var sourceFolder: URL?
 
     var totalBytes: Int64 { items.reduce(0) { $0 + $1.sizeBytes } }
 

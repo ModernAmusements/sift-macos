@@ -41,8 +41,10 @@ Orange button labels are near-black for contrast. Orange is also the success/hig
 
 - Storage ring eases to the measured value over 0.7 s.
 - Pressed controls scale subtly with a snappy 0.16–0.18 s response.
+- Long scans show a calm 1.25 s accent sweep, phase text, processed-file count and elapsed time. The previous result stays visible.
+- Selected findings use a persistent bottom action bar with count, bytes and the Trash action, so bulk selection does not require scrolling.
 - Numeric text uses numeric-content transitions where supported.
-- Reduce Motion removes the ring/scale motion; content remains immediately understandable.
+- Reduce Motion removes the ring, scale and sweep motion; content remains immediately understandable.
 
 ## Accessibility
 

@@ -1,17 +1,18 @@
 # Sift macOS — project context
 
-**Status:** 0.1.4 (build 5), native implementation with verified Xcode Debug/Release builds, **30 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (34 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.5 (build 6), native implementation with verified Xcode Debug/Release and universal Release builds, **34 unit tests passing**. Five UI tests are committed but the local runner could not enable macOS automation mode on 2026-11-30 (`Timed out while enabling automation mode`), so they were not executed. Normal launch verified. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
-Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files with size/type/age/name filters plus folder and type breakdowns, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
+Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup in safe standard locations or one chosen folder, exact/similar duplicates, large/old files with size/type/age/name filters plus folder and type breakdowns, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings. Cleanup, file, duplicate and protection results support explicit filtered select-all and a persistent selection/action bar.
 
 ## Architecture
 
-- `AppModel` owns persistent cleanup/protection view models and storage snapshots.
+- `AppModel` owns persistent cleanup/protection/duplicate/large-file/document-version view models and storage snapshots, so scans survive sidebar navigation.
 - `RootView` is a native `NavigationSplitView` with grouped sidebar sections.
-- Scanner actors return Sendable value models. Views and mutation confirmation remain on the main actor.
-- `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
+- Scanner actors return Sendable value models and typed progress callbacks. Views and mutation confirmation remain on the main actor.
+- `TrashService` centralizes ordinary mutations with progress callbacks; `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle, and refuses system roots for folder scans.
+- `CleanupScanner` supports safe standard locations and one user-selected folder (Caches containers, logs/crash reports, partial downloads, old unmounted DMGs) with a 20,000-candidate limit.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images. Exact scans stop at 50,000 candidate files and symlinked directories are never traversed.
 - `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches and feeds local type/size/age/name filters plus per-folder and per-type totals.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
@@ -31,8 +32,8 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Verified Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown.
-- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.4-beta.dmg` passes `hdiutil verify`; SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`.
+- Verified Release app installed at `/Applications/Sift.app` as 0.1.5 (build 6).
+- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.5-beta.dmg` passes `hdiutil verify`; SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.4 landing assets were committed (`e21f2b1`) and deployed on 2026-11-30; production worker version `2401123f-5db2-4609-adb0-8b0809a9354a`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
 
@@ -50,6 +51,8 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Latest session — 2026-11-30
 
+- Added one-folder cleanup scans, filtered select-all across the scan screens, a persistent selection/action bar, typed scan progress with an animated Reduce-Motion-aware banner, responsive scan/filter layouts and navigation-persistent scan models (0.1.5).
+- 34 unit tests pass; Debug, Release and universal Release builds succeeded. UI tests could not run because the runner timed out enabling macOS automation mode.
 - Added the manual Sift self-update check (0.1.1).
 - Fixed a 21.66 GB exact-duplicate scan crash by capping candidates at 50,000 and skipping symlinked directories (0.1.2).
 - Added large/small/all-file scopes, file-type/size/age/name filters and per-type totals (0.1.3).
@@ -69,4 +72,4 @@ The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macO
 
 ## Next
 
-- No feature is approved. Candidate next steps: folder drill-down, scan report export (CSV/JSON) or Quick Look preview.
+- Candidate next steps: verify the five UI tests on a host where automation mode works, add a scan report export (CSV/JSON), Quick Look preview, or file-level cleanup under a chosen folder if the owner wants a broader file mode.
