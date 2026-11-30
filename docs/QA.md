@@ -117,3 +117,4 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - UI test `testLargeFilesShowsScopeAndFilters` opens the screen and finds all three scopes plus the scan button.
 - One UI run flaked with a scroll hit-point error and passed on rerun; recorded as the known UI-automation instability.
 - Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is **not in the public 0.1.2 artifact**.
+- Local Release build installed at `/Applications/Sift.app` as **0.1.3 (build 4)**; universal, code-signature verified, launched and stayed running. The previous 0.1.2 app was moved to `~/.Trash/Sift-0.1.2-beta-20261130-182156.app`.

@@ -1,6 +1,6 @@
 # Sift macOS — project context
 
-**Status:** 0.1.2 (build 3), native implementation with verified Xcode Debug/Release builds, **29 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (33 tests). Unreleased working tree: large/small/all-file scopes plus size, type, age and name filters; not in the public 0.1.2 beta. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.3 (build 4) local build with file filters; the public beta is still 0.1.2 (build 3). Native implementation with verified Xcode Debug/Release builds, **29 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (33 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
@@ -31,7 +31,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Verified Release app installed at `/Applications/Sift.app` on the owner's Mac (0.1.2, build 3).
+- Local Release app installed at `/Applications/Sift.app` as 0.1.3 (build 4) with file filters; the public beta remains 0.1.2 (build 3).
 - Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.2-beta.dmg` passes `hdiutil verify`; SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.2 landing assets were committed (`9bf2653`) and deployed on 2026-11-30; production worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
