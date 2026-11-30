@@ -72,3 +72,10 @@
 - The owner chose a public 0.1.2 hotfix after the 0.1.1 duplicate-scan crash, rather than silently replacing the 0.1.1 asset.
 - Version 0.1.2, build 3, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
 - The website was updated to the 0.1.2 DMG/checksum, committed as `9bf2653`, and deployed on 2026-11-30 as worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`.
+
+## 2026-11-30 — File filters in Groß & alt
+
+- The existing Groß & alt screen was extended instead of adding a separate filter screen.
+- Scopes: large/old (existing behavior), small files up to a chosen maximum, and all files.
+- Results filter locally by file-type category, size band, age and name; a clickable type breakdown shows count and bytes per type.
+- The scanner reads metadata only, stops at 100,000 matches and reports truncation. The public 0.1.2 artifact does not contain this feature yet.

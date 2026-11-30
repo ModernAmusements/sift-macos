@@ -27,3 +27,4 @@
 - The 0.1.1 crash on 2026-11-30 was an out-of-memory/AttributeGraph abort during an exact duplicate scan: the diagnostic showed a 21.66 GB peak footprint while `DuplicateScanner.exactDuplicates` was hashing. The scanner stored every candidate file before grouping. Cap candidate files and skip symlinked directories rather than treating the SwiftUI abort as the root cause.
 - `scripts/verify-sift.mjs` needs Playwright's Chromium; the cache was empty, so `npx playwright install chromium` was required before the QA run.
 - The 0.1.2 website deploy uploaded 175 changed assets and produced worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`; production `SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs` passed.
+- `LargeFileScanner` is metadata-only and now supports small/all-file scopes; 100,000 matches is a safe memory bound for the filter list. File-type classification is extension-first, with `UTType` as a fallback.

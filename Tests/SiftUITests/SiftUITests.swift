@@ -30,6 +30,20 @@ final class SiftUITests: XCTestCase {
     }
 
     @MainActor
+    func testLargeFilesShowsScopeAndFilters() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let large = app.descendants(matching: .any)["sidebar-largeFiles"].firstMatch
+        XCTAssertTrue(large.waitForExistence(timeout: 10))
+        large.click()
+        XCTAssertTrue(app.staticTexts["Groß & alt"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Kleine Dateien"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["Alle Dateien"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Durchsuchen"].firstMatch.exists)
+    }
+
+    @MainActor
     func testCleanupStartsWithNoDestructiveSelection() {
         let app = XCUIApplication()
         app.launch()

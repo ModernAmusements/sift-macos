@@ -109,3 +109,11 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Temporary live unit test: `SiftUpdateService().check(currentVersion: "0.1.1")` against the public release list returned `.available` with `0.1.2-beta`; the test was removed afterwards.
 - Website `MA_WEBSITE` commit `9bf2653` deployed as worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`. Local and production `verify-sift.mjs` passed; `/de/sift`, `/en/sift`, DMG and checksum return 200; DMG content type is `application/octet-stream`; screenshots reviewed.
 - Still ad-hoc signed, not notarized. No Developer ID or notarytool evidence exists.
+
+## 2026-11-30 — file filters (unreleased)
+
+- **Groß & alt** now supports scopes for large/old, small and all files, plus local filters for file type, size band, age and name. A clickable **Nach Dateityp** card shows count and bytes per category.
+- New tests cover equal/allocated size thresholds, maximum-size filtering, candidate truncation, extension classification, and combined type/size/age/name filtering. Full suite: **33 tests (29 unit + 4 UI), 0 failures**; Debug and Release builds succeeded.
+- UI test `testLargeFilesShowsScopeAndFilters` opens the screen and finds all three scopes plus the scan button.
+- One UI run flaked with a scroll hit-point error and passed on rerun; recorded as the known UI-automation instability.
+- Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is **not in the public 0.1.2 artifact**.

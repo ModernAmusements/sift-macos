@@ -1,10 +1,10 @@
 # Sift macOS — project context
 
-**Status:** 0.1.2 (build 3), native implementation with verified Xcode Debug/Release builds, **25 unit tests + 3 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (28 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.2 (build 3), native implementation with verified Xcode Debug/Release builds, **29 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (33 tests). Unreleased working tree: large/small/all-file scopes plus size, type, age and name filters; not in the public 0.1.2 beta. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
-Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
+Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files with size/type/age/name filters and a type breakdown, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
 
 ## Architecture
 
@@ -13,6 +13,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Scanner actors return Sendable value models. Views and mutation confirmation remain on the main actor.
 - `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images. Exact scans stop at 50,000 candidate files and symlinked directories are never traversed.
+- `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches and feeds local type/size/age/name filters plus per-type totals.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
 - `ProcessRunner` is the shared wrapper for ordinary commands and admin authorization; `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
 - `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.

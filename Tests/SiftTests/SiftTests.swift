@@ -214,8 +214,72 @@ final class SiftTests: XCTestCase {
         var criteria = LargeFileCriteria()
         criteria.minimumBytes = 8_192
         criteria.oldFileMinimumBytes = .max
-        let files = try await LargeFileScanner().scan(root: root, criteria: criteria)
-        XCTAssertEqual(files.map(\.name), ["large.bin"])
+        let result = try await LargeFileScanner().scan(root: root, criteria: criteria)
+        XCTAssertEqual(result.files.map(\.name), ["large.bin"])
+        XCTAssertFalse(result.wasTruncated)
+    }
+
+    func testLargeFileScannerRespectsMaximumBytes() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftSmall-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(repeating: 1, count: 10_000).write(to: root.appendingPathComponent("large.bin"))
+        try Data(repeating: 2, count: 128).write(to: root.appendingPathComponent("small.bin"))
+        var criteria = LargeFileCriteria()
+        criteria.minimumBytes = 0
+        criteria.maximumBytes = 8_192
+        criteria.includesOldSmallFiles = false
+        let result = try await LargeFileScanner().scan(root: root, criteria: criteria)
+        XCTAssertEqual(result.files.map(\.name), ["small.bin"])
+    }
+
+    func testLargeFileScannerTruncatesAtCandidateLimit() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftLargeLimit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        for name in ["a.bin", "b.bin", "c.bin"] {
+            try Data(repeating: 1, count: 128).write(to: root.appendingPathComponent(name))
+        }
+        var criteria = LargeFileCriteria()
+        criteria.minimumBytes = 0
+        criteria.maximumBytes = nil
+        criteria.includesOldSmallFiles = false
+        let result = try await LargeFileScanner().scan(root: root, criteria: criteria, candidateLimit: 2)
+        XCTAssertTrue(result.wasTruncated)
+        XCTAssertEqual(result.candidateCount, 2)
+        XCTAssertEqual(result.files.count, 2)
+    }
+
+    func testFileTypeCategoryClassifiesCommonExtensions() {
+        func category(_ name: String) -> FileTypeCategory {
+            FileTypeCategory.category(for: URL(fileURLWithPath: "/tmp/\(name)"))
+        }
+        XCTAssertEqual(category("report.pdf"), .documents)
+        XCTAssertEqual(category("photo.jpg"), .images)
+        XCTAssertEqual(category("movie.mp4"), .video)
+        XCTAssertEqual(category("song.mp3"), .audio)
+        XCTAssertEqual(category("archive.zip"), .archives)
+        XCTAssertEqual(category("code.swift"), .code)
+        XCTAssertEqual(category("unknown.zzz"), .other)
+    }
+
+    func testFileResultFilterMatchesTypeSizeAgeAndName() {
+        let now = Date()
+        let old = now.addingTimeInterval(-400 * 24 * 60 * 60)
+        let files = [
+            FileEntry(url: URL(fileURLWithPath: "/tmp/report.pdf"), sizeBytes: 2_000_000, modifiedAt: old, accessedAt: nil),
+            FileEntry(url: URL(fileURLWithPath: "/tmp/photo.jpg"), sizeBytes: 20_000_000, modifiedAt: now, accessedAt: nil),
+            FileEntry(url: URL(fileURLWithPath: "/tmp/archive.zip"), sizeBytes: 200_000_000, modifiedAt: old, accessedAt: nil)
+        ]
+        var filter = FileResultFilter()
+        filter.types = [.documents]
+        filter.searchText = "rep"
+        filter.size = .small
+        filter.age = .year1
+        let result = filter.apply(to: files, now: now)
+        XCTAssertEqual(result.map(\.name), ["report.pdf"])
+        XCTAssertTrue(FileSizeFilter.medium.matches(10_000_000))
+        XCTAssertTrue(FileSizeFilter.large.matches(100_000_000))
     }
 
     func testCleanupTipsPrioritizeLowStorage() {
