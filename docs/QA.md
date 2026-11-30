@@ -118,3 +118,12 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - One UI run flaked with a scroll hit-point error and passed on rerun; recorded as the known UI-automation instability.
 - Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is released in 0.1.3.
 - Local Release build installed at `/Applications/Sift.app` as **0.1.3 (build 4)**; universal, code-signature verified, launched and stayed running. The previous 0.1.2 app was moved to `~/.Trash/Sift-0.1.2-beta-20261130-182156.app`.
+
+## 0.1.3 beta release verification (2026-11-30)
+
+- `gh release view v0.1.3-beta` confirms a public prerelease with `Sift-0.1.3-beta.dmg` (5,534,999 bytes) and the checksum file. GitHub reports `sha256:bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`.
+- Independent public GitHub and website downloads were byte-identical with `dist/Sift-0.1.3-beta.dmg`; `hdiutil verify` passed on both.
+- Full `./scripts/verify.sh`: **33 tests (29 unit + 4 UI), 0 failures**, Debug and Release builds succeeded.
+- Installed `/Applications/Sift.app` is **0.1.3 (build 4)**, universal, code-signature verified, and stayed running after launch.
+- Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
+- Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.

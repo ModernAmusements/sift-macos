@@ -25,10 +25,10 @@ The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed
 
 ## Website assets
 
-The live landing page uses the 0.1.2 assets and was deployed on 2026-11-30 (worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
+The live landing page uses the 0.1.3 assets and was deployed on 2026-11-30 (worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 
-- `/downloads/Sift-0.1.2-beta.dmg`
-- `/downloads/Sift-0.1.2-beta.dmg.sha256`
+- `/downloads/Sift-0.1.3-beta.dmg`
+- `/downloads/Sift-0.1.3-beta.dmg.sha256`
 - `/images/sift/dashboard-light.png`
 - `/images/sift/dashboard-dark.png`
 - `/images/sift/app-icon.png`
@@ -70,7 +70,7 @@ No notarization is claimed. The website was deployed separately on 2026-11-30 wi
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta
 
-The 0.1.3 beta adds large/small/all-file scopes, file-type/size/age/name filters and a per-type storage breakdown. It includes the duplicate-scan memory fix and self-update check. DMG SHA-256: `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. It remains ad-hoc signed and unnotarized.
+The 0.1.3 beta adds large/small/all-file scopes, file-type/size/age/name filters and a per-type storage breakdown. It includes the duplicate-scan memory fix and self-update check. DMG SHA-256: `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.3 (build 4). It remains ad-hoc signed and unnotarized.
 
 ## Public beta release (2026-11-30) — 0.1.2 hotfix
 

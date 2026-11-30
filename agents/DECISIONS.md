@@ -84,4 +84,4 @@
 
 - The owner approved publishing the file-filter build after testing the local 0.1.3.
 - Version 0.1.3, build 4, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
-- The website is updated to the 0.1.3 DMG/checksum and deployed separately.
+- The website was updated to the 0.1.3 DMG/checksum, committed as `9614d98`, and deployed on 2026-11-30 as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`.
