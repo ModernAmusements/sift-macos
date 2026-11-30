@@ -40,3 +40,9 @@
 - Website work remains in the separate existing `MA_WEBSITE` repository and is not deployed by the app-repository publication.
 - Verify public usability with a fresh depth-one clone + XcodeGen + Debug build, not just remote HTTP status.
 - The owner explicitly selected a public prerelease without notarization. `v0.1.0-beta` is therefore published with a prominent ad-hoc/not-notarized warning, test-folder guidance and SHA-256. A future generally available notarized release remains a separate Developer ID step.
+
+## 2026-11-30 — Shared working method
+
+- `agents/improvements.md` is the canonical operating procedure for non-trivial changes; `AGENTS.md`, `opencode.json` and every `.opencode/agents/*.md` reference it.
+- The definition of done stays strict: `./scripts/verify.sh` covers XcodeGen generation, Debug, unit/UI tests and Release before completion.
+- Architecture wording was corrected: `ProcessRunner` is the shared command wrapper, while `CleanupScanner` runs `hdiutil info -plist` directly to keep plist stdout separate from stderr.

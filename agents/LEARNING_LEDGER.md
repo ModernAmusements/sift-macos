@@ -17,3 +17,9 @@
 - A fresh public clone must regenerate `Sift.xcodeproj` because generated projects are intentionally ignored. This exact clone-and-build path passed on 2026-11-29.
 - Universal/ad-hoc packaging is not notarization. `notarytool` requires credentials and public Developer ID distribution needs a `Developer ID Application` identity. The visible Personal Team supports local development only; it cannot supply Developer ID notarization.
 - The owner chose a public beta despite those limits. `gh release create v0.1.0-beta --prerelease` uploaded the universal DMG/checksum; GitHub's asset digest and an independent public `curl -fL` download both match `d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`. Never turn this into a notarized-release claim.
+
+## 2026-11-30
+
+- Agent instructions are duplicated in `opencode.json` prompts and `.opencode/agents/*.md`; both must be updated when the shared working method or reading list changes.
+- `agents/improvements.md` is the single working-method source; verify references with `grep -rn "improvements.md" AGENTS.md opencode.json .opencode/agents agents docs`.
+- On 2026-11-30 the UI test runner timed out twice with “Timed out while enabling automation mode” while the console was unlocked, then passed 2/2 on a later run without any code change. Treat UI testing as host-state-dependent and record the failure rather than assuming a code regression.

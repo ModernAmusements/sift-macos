@@ -66,7 +66,7 @@ Black/white surfaces, one `#FF6600` highlight, Neo Grotesque-P5M5, native macOS 
 
 ## Agent harness
 
-`AGENTS.md`, `opencode.json`, `.opencode/agents/` and `agents/` contain the project rules and live context. MCP servers: CodeDrift and Apple's official `xcrun mcpbridge`. Enable external agents in Xcode's Intelligence settings before using Xcode MCP. No credentials are committed.
+`AGENTS.md`, `opencode.json`, `.opencode/agents/` and `agents/` contain the project rules and live context. `agents/improvements.md` is the shared working method: context first, read-only audit, approval gates, verified increments and honest reporting. MCP servers: CodeDrift and Apple's official `xcrun mcpbridge`. Enable external agents in Xcode's Intelligence settings before using Xcode MCP. No credentials are committed.
 
 ---
 

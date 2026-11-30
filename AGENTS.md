@@ -21,6 +21,7 @@
 ## Harness
 
 - Agent definitions live in `opencode.json` and `.opencode/agents/`; shared rules and project memory live in `agents/`.
+- Working method: `agents/improvements.md` — read before non-trivial changes: context first, read-only audit, approval gates, verified increments, honest reporting.
 - Use `sift-ag` for project continuation, `sift-lead` for planning, `mac-engine-ag` for services, `ui-ag` for views, `qa-ag` before completion, `release-ag` before distribution.
 - Context first: CodeDrift memory when available → `agents/PROJECT_CONTEXT.md` → `docs/PRODUCT.md` → `docs/ARCHITECTURE.md` → `docs/DESIGN.md` → relevant source.
 - Apple Xcode MCP is configured as `xcrun mcpbridge`. In Xcode 26, enable **Settings → Intelligence → Model Context Protocol → Allow External Agents to Use Xcode Tools** and open `Sift.xcodeproj`. No credentials are stored here.

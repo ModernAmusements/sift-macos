@@ -1,6 +1,6 @@
 # Sift macOS — project context
 
-**Status:** 0.1.0 (build 1), native implementation with verified Xcode Debug/Release builds, **16 unit tests + 2 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-29. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.0 (build 1), native implementation with verified Xcode Debug/Release builds, **16 unit tests + 2 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (16 unit + 2 UI tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
@@ -14,7 +14,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
-- `ProcessRunner` is the only general external-process wrapper. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
+- `ProcessRunner` is the shared wrapper for ordinary commands and admin authorization; `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
 - `AppUpdateService` is the sole URLSession user and runs only after a button press.
 
 ## Current constraints / honest limits

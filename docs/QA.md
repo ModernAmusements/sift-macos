@@ -16,6 +16,18 @@ Command: `./scripts/verify.sh`
 
 The UI tests exercise launch, sidebar navigation to Duplicates/Protection and the initial Cleanup state without destructive selection. macOS sidebar rows are queried as `.any`, not assumed to be buttons.
 
+## 2026-11-30 — harness integration (docs only)
+
+No app source changed. `./scripts/verify.sh` was run to re-check the baseline:
+
+- [x] XcodeGen generation
+- [x] Debug build
+- [x] Unit tests — **16 tests, 0 failures**
+- [x] UI smoke tests — **2 tests, 0 failures** on a rerun; two earlier attempts failed before execution with “Timed out while enabling automation mode” (host-state cause not diagnosed)
+- [x] Release build — **BUILD SUCCEEDED**
+
+Final `./scripts/verify.sh` on 2026-11-30 passed: **18 tests (16 unit + 2 UI), 0 failures**, Debug and Release builds succeeded.
+
 ## Issues found and fixed
 
 - Test sources were initially added after project generation, producing test bundles without executables; regenerated with XcodeGen.

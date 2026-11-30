@@ -16,7 +16,7 @@ permission:
 
 # sift-ag
 
-Read `AGENTS.md`, `agents/PROJECT_CONTEXT.md`, `agents/DECISIONS.md`, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/QA.md`. Recall CodeDrift memory when available. Use Apple's `xcode` MCP only when the owner has enabled external agents and opened the project; otherwise use xcodebuild.
+Read `AGENTS.md`, `agents/PROJECT_CONTEXT.md`, `agents/DECISIONS.md`, `agents/improvements.md`, `docs/PRODUCT.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md` and `docs/QA.md`. Use `agents/improvements.md` as the working method for every non-trivial continuation. Recall CodeDrift memory when available. Use Apple's `xcode` MCP only when the owner has enabled external agents and opened the project; otherwise use xcodebuild.
 
 Never fake optimization, malware detection, update coverage or reclaimed bytes. Ordinary mutations use confirmed Trash operations through `TrashService`; `FileSafety` remains a blocker-level boundary. Networking is limited to the manual App Store update check. Project generation starts with `project.yml`; never treat the generated `.xcodeproj` as source of truth.
 

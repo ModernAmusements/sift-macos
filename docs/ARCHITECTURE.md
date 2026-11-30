@@ -35,7 +35,7 @@ Exceptions:
 
 - `MemoryService`: Mach `host_statistics64`, host page size and per-process physical footprints; NSRunningApplication is resolved again before terminate to guard against PID reuse.
 - `LoginItemsService`: property-list parsing + launchctl print-disabled/enable/disable in the current GUI domain. No plists are rewritten.
-- `ProcessRunner`: direct Process arguments for normal commands. Admin commands are fully single-quoted before embedding in AppleScript's `do shell script … with administrator privileges`.
+- `ProcessRunner`: direct Process arguments for normal commands. Admin commands are fully single-quoted before embedding in AppleScript's `do shell script … with administrator privileges`. `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr.
 - `TimeMachineService`: wraps only list/delete/thin snapshot operations; no backup destination mutation.
 - `ProtectionScanner`: transparent launch-agent heuristics and Gatekeeper assessment of Downloads apps/packages. It returns review findings, not virus names.
 
