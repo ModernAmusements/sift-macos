@@ -8,7 +8,7 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 | --- | --- |
 | Space cleanup | User caches/logs, crash reports, broken downloads, old unmounted DMGs; selected items move to Trash |
 | Personalized cleanup tips | Dashboard rules use measured free space, largest cleanup category and latest protection result |
-| Search & filter files | User-selected folder; scopes for large/old, small, or all files; size, file-type, age and name filters; type totals; scans capped at 100,000 matches with visible truncation |
+| Search & filter files | User-selected folder; scopes for large/old, small, or all files; size, file-type, age and name filters; per-folder and per-type totals; scans capped at 100,000 matches with visible truncation |
 | Duplicate finder | Equal-size + streamed full SHA-256 groups; oldest keeper suggested, no automatic selection; exact scans stop at 50,000 candidates with visible truncation |
 | Similar photo cleanup | Local Vision feature prints, same-day restriction, conservative threshold, visible 400-image bound |
 | Document versions cleanup | NSFileVersion lists/removes prior versions in selected folders; irreversible warning |

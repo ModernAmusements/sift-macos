@@ -25,6 +25,14 @@ struct FileTypeSummary: Identifiable {
     var id: String { type.id }
 }
 
+struct FileFolderSummary: Identifiable {
+    let name: String
+    let count: Int
+    let bytes: Int64
+
+    var id: String { name }
+}
+
 @MainActor
 final class LargeFilesViewModel: ObservableObject {
     @Published var rootURL: URL?
@@ -49,6 +57,8 @@ final class LargeFilesViewModel: ObservableObject {
     @Published private(set) var allFiles: [FileEntry] = []
     @Published private(set) var visibleFiles: [FileEntry] = []
     @Published private(set) var typeSummaries: [FileTypeSummary] = []
+    @Published private(set) var folderSummaries: [FileFolderSummary] = []
+    @Published private(set) var selectedFolder: String?
     @Published private(set) var wasTruncated = false
     @Published var selectedIDs: Set<String> = []
     @Published private(set) var hasScanned = false
@@ -56,6 +66,7 @@ final class LargeFilesViewModel: ObservableObject {
     @Published var message: String?
 
     private var typesByID: [String: FileTypeCategory] = [:]
+    private var foldersByID: [String: String] = [:]
     private let scanner = LargeFileScanner()
     private let trash = TrashService()
     private var task: Task<Void, Never>?
@@ -73,6 +84,7 @@ final class LargeFilesViewModel: ObservableObject {
             || sizeFilter != .all
             || ageFilter != .all
             || selectedTypes.count != FileTypeCategory.allCases.count
+            || selectedFolder != nil
     }
 
     func type(for file: FileEntry) -> FileTypeCategory {
@@ -123,7 +135,7 @@ final class LargeFilesViewModel: ObservableObject {
                 wasTruncated = result.wasTruncated
                 hasScanned = true
                 selectedIDs = []
-                rebuildTypeSummaries()
+                rebuildSummaries()
                 applyFilters()
             } catch {
                 if !(error is CancellationError) { message = error.localizedDescription }
@@ -149,11 +161,27 @@ final class LargeFilesViewModel: ObservableObject {
         selectedTypes = Set(FileTypeCategory.allCases)
     }
 
+    func toggleFolder(_ folder: String) {
+        selectedFolder = selectedFolder == folder ? nil : folder
+        rebuildSummaries()
+        applyFilters()
+    }
+
+    func showAllFolders() {
+        guard selectedFolder != nil else { return }
+        selectedFolder = nil
+        rebuildSummaries()
+        applyFilters()
+    }
+
     func resetFilters() {
         searchText = ""
         sizeFilter = .all
         ageFilter = .all
         selectedTypes = Set(FileTypeCategory.allCases)
+        selectedFolder = nil
+        rebuildSummaries()
+        applyFilters()
     }
 
     func trashSelected() async {
@@ -162,7 +190,7 @@ final class LargeFilesViewModel: ObservableObject {
         let paths = Set(result.movedURLs.map(\.path))
         allFiles.removeAll { paths.contains($0.id) }
         selectedIDs.subtract(paths)
-        rebuildTypeSummaries()
+        rebuildSummaries()
         applyFilters()
         message = "\(Format.bytes(result.movedBytes)) in den Papierkorb bewegt."
         if !result.errors.isEmpty { message = result.errors.joined(separator: "\n") }
@@ -172,18 +200,54 @@ final class LargeFilesViewModel: ObservableObject {
         allFiles = []
         visibleFiles = []
         typeSummaries = []
+        folderSummaries = []
         typesByID = [:]
+        foldersByID = [:]
+        selectedFolder = nil
         wasTruncated = false
         hasScanned = false
         selectedIDs = []
     }
 
-    private func rebuildTypeSummaries() {
+    private func rebuildSummaries() {
+        guard let root = rootURL else {
+            typesByID = [:]
+            foldersByID = [:]
+            typeSummaries = []
+            folderSummaries = []
+            selectedFolder = nil
+            return
+        }
+
+        foldersByID = Dictionary(uniqueKeysWithValues: allFiles.map {
+            ($0.id, FileFolderName.topLevel(for: $0, root: root))
+        })
+        let groupedFolders = Dictionary(grouping: allFiles) {
+            foldersByID[$0.id] ?? "Direkt im Ordner"
+        }
+        folderSummaries = groupedFolders.map { name, files in
+            FileFolderSummary(
+                name: name,
+                count: files.count,
+                bytes: files.reduce(0) { $0 + $1.sizeBytes }
+            )
+        }.sorted { $0.bytes > $1.bytes }
+
+        if let selectedFolder, !folderSummaries.contains(where: { $0.name == selectedFolder }) {
+            self.selectedFolder = nil
+        }
+
         typesByID = Dictionary(uniqueKeysWithValues: allFiles.map {
             ($0.id, FileTypeCategory.category(for: $0.url))
         })
-        let grouped = Dictionary(grouping: allFiles) { typesByID[$0.id] ?? .other }
-        typeSummaries = grouped.map { type, files in
+        let source: [FileEntry]
+        if let selectedFolder {
+            source = allFiles.filter { foldersByID[$0.id] == selectedFolder }
+        } else {
+            source = allFiles
+        }
+        let groupedTypes = Dictionary(grouping: source) { typesByID[$0.id] ?? .other }
+        typeSummaries = groupedTypes.map { type, files in
             FileTypeSummary(
                 type: type,
                 count: files.count,
@@ -201,9 +265,10 @@ final class LargeFilesViewModel: ObservableObject {
             types: selectedTypes,
             searchText: searchText,
             size: sizeFilter,
-            age: ageFilter
+            age: ageFilter,
+            folder: selectedFolder
         )
-        visibleFiles = filter.apply(to: allFiles, typesByID: typesByID)
+        visibleFiles = filter.apply(to: allFiles, typesByID: typesByID, foldersByID: foldersByID)
         selectedIDs.formIntersection(Set(visibleFiles.map(\.id)))
     }
 }
@@ -225,6 +290,9 @@ struct LargeFilesView: View {
 
                 if model.hasScanned {
                     filterCard
+                    if model.folderSummaries.count > 1 {
+                        folderBreakdown
+                    }
                     if !model.typeSummaries.isEmpty {
                         typeBreakdown
                     }
@@ -379,11 +447,72 @@ struct LargeFilesView: View {
         }
     }
 
+    private var folderBreakdown: some View {
+        Card(padding: 0) {
+            VStack(spacing: 0) {
+                HStack {
+                    Text("Nach Ordner").font(Typo.title3)
+                    if let folder = model.selectedFolder {
+                        Text("· \(folder)")
+                            .font(Typo.caption)
+                            .foregroundStyle(Theme.accent)
+                            .lineLimit(1)
+                    }
+                    Spacer()
+                    Button("Alle Ordner") { model.showAllFolders() }
+                        .buttonStyle(.plain)
+                        .font(Typo.caption)
+                        .foregroundStyle(model.selectedFolder == nil ? Theme.tertiaryInk : Theme.accent)
+                        .disabled(model.selectedFolder == nil)
+                }
+                .padding(18)
+
+                ForEach(model.folderSummaries) { summary in
+                    Button {
+                        model.toggleFolder(summary.name)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "folder")
+                                .foregroundStyle(Theme.accent)
+                                .frame(width: 24)
+                            Text(summary.name)
+                                .foregroundStyle(Theme.ink)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer()
+                            Text("\(summary.count.formatted()) Dateien · \(Format.bytes(summary.bytes))")
+                                .font(Typo.caption)
+                                .foregroundStyle(Theme.secondaryInk)
+                                .monospacedDigit()
+                            Image(systemName: model.selectedFolder == summary.name ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(model.selectedFolder == summary.name ? Theme.accent : Theme.tertiaryInk)
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 11)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(summary.name), \(summary.count) Dateien, \(Format.bytes(summary.bytes))")
+
+                    if summary.id != model.folderSummaries.last?.id {
+                        Divider().padding(.leading, 54)
+                    }
+                }
+            }
+        }
+    }
+
     private var typeBreakdown: some View {
         Card(padding: 0) {
             VStack(spacing: 0) {
                 HStack {
                     Text("Nach Dateityp").font(Typo.title3)
+                    if let folder = model.selectedFolder {
+                        Text("· \(folder)")
+                            .font(Typo.caption)
+                            .foregroundStyle(Theme.secondaryInk)
+                            .lineLimit(1)
+                    }
                     Spacer()
                     Button("Alle Typen") { model.selectAllTypes() }
                         .buttonStyle(.plain)

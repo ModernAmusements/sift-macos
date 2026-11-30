@@ -280,6 +280,28 @@ final class SiftTests: XCTestCase {
         XCTAssertEqual(result.map(\.name), ["report.pdf"])
         XCTAssertTrue(FileSizeFilter.medium.matches(10_000_000))
         XCTAssertTrue(FileSizeFilter.large.matches(100_000_000))
+
+        var folderFilter = FileResultFilter()
+        folderFilter.folder = "Projects"
+        let folders = [
+            files[0].id: "Projects",
+            files[1].id: "Photos",
+            files[2].id: "Archive"
+        ]
+        XCTAssertEqual(
+            folderFilter.apply(to: files, foldersByID: folders, now: now).map(\.name),
+            ["report.pdf"]
+        )
+    }
+
+    func testFileFolderNameUsesTopLevelComponent() {
+        let root = URL(fileURLWithPath: "/tmp/Documents")
+        func entry(_ path: String) -> FileEntry {
+            FileEntry(url: URL(fileURLWithPath: path), sizeBytes: 1_000, modifiedAt: Date(), accessedAt: nil)
+        }
+        XCTAssertEqual(FileFolderName.topLevel(for: entry("/tmp/Documents/Projects/a.pdf"), root: root), "Projects")
+        XCTAssertEqual(FileFolderName.topLevel(for: entry("/tmp/Documents/Projects/2026/a.pdf"), root: root), "Projects")
+        XCTAssertEqual(FileFolderName.topLevel(for: entry("/tmp/Documents/root.txt"), root: root), "Direkt im Ordner")
     }
 
     func testCleanupTipsPrioritizeLowStorage() {

@@ -156,14 +156,17 @@ struct FileResultFilter: Sendable {
     var searchText: String = ""
     var size: FileSizeFilter = .all
     var age: FileAgeFilter = .all
+    var folder: String? = nil
 
     func apply(
         to files: [FileEntry],
         typesByID: [String: FileTypeCategory] = [:],
+        foldersByID: [String: String] = [:],
         now: Date = Date()
     ) -> [FileEntry] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         return files.filter { file in
+            if let folder, foldersByID[file.id] != folder { return false }
             let type = typesByID[file.id] ?? FileTypeCategory.category(for: file.url)
             guard types.contains(type) else { return false }
             guard query.isEmpty || file.name.localizedCaseInsensitiveContains(query) else { return false }
@@ -171,5 +174,20 @@ struct FileResultFilter: Sendable {
             let lastUsed = file.accessedAt ?? file.modifiedAt
             return age.matches(lastUsed, now: now)
         }
+    }
+}
+
+enum FileFolderName {
+    static func topLevel(for file: FileEntry, root: URL) -> String {
+        let rootPath = root.standardizedFileURL.path
+        let filePath = file.url.standardizedFileURL.path
+        let prefix = rootPath.hasSuffix("/") ? rootPath : rootPath + "/"
+        guard filePath.hasPrefix(prefix) else {
+            return file.url.deletingLastPathComponent().lastPathComponent
+        }
+        let relative = String(filePath.dropFirst(prefix.count))
+        let parts = relative.split(separator: "/", omittingEmptySubsequences: true)
+        guard parts.count > 1 else { return "Direkt im Ordner" }
+        return String(parts[0])
     }
 }

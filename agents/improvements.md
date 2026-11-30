@@ -117,7 +117,7 @@ I do not mark a checkbox done unless the command was actually run and observed.
 - Scanner actors return `Sendable` value models and must be cancellable and memory-bounded.
 - `TrashService` centralizes ordinary mutations; `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images. Exact scans stop at 50,000 candidate files; symlinked directories are never traversed.
-- `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches, and feeds local size/type/age/name filters plus per-type totals.
+- `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches, and feeds local size/type/age/name filters plus per-folder and per-type totals.
 - `MemoryService` reads Mach VM statistics and process footprints; there is no RAM purge.
 - `ProcessRunner` is the shared wrapper for ordinary commands and administrator authorization. `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr; no shell string is built from unchecked input.
 - `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.

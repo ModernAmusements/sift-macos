@@ -1,10 +1,10 @@
 # Sift macOS — project context
 
-**Status:** 0.1.3 (build 4), native implementation with verified Xcode Debug/Release builds, **29 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (33 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.4 (build 5) local build with folder breakdown; the public beta is still 0.1.3 (build 4). Native implementation with verified Xcode Debug/Release builds, **30 unit tests + 4 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (34 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
-Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files with size/type/age/name filters and a type breakdown, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
+Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files with size/type/age/name filters plus folder and type breakdowns, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
 
 ## Architecture
 
@@ -13,7 +13,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Scanner actors return Sendable value models. Views and mutation confirmation remain on the main actor.
 - `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images. Exact scans stop at 50,000 candidate files and symlinked directories are never traversed.
-- `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches and feeds local type/size/age/name filters plus per-type totals.
+- `LargeFileScanner` supports large/old, small and all-file scopes, stops at 100,000 matches and feeds local type/size/age/name filters plus per-folder and per-type totals.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
 - `ProcessRunner` is the shared wrapper for ordinary commands and admin authorization; `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
 - `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.
@@ -31,7 +31,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Local Release app installed at `/Applications/Sift.app` as 0.1.3 (build 4) with file filters.
+- Local Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown; the public beta remains 0.1.3 (build 4).
 - Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.3-beta.dmg` passes `hdiutil verify`; SHA-256 `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.3 landing assets were committed (`9614d98`) and deployed on 2026-11-30; production worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
@@ -57,6 +57,6 @@ xcodebuild -project Sift.xcodeproj -scheme Sift -destination 'platform=macOS' te
 
 The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macOS XCTest runner work without a team. Distribution signing belongs in gitignored `Config/Local.xcconfig` (`DEVELOPMENT_TEAM`, `SIFT_SIGNING_IDENTITY`). Do not copy personal identities from the iPhone project. Debug-only launch arguments `-siftLight` and `-siftDark` pin appearance for screenshots.
 
-## Next approved increment
+## Next
 
-- Add a top-level folder breakdown to **Groß & alt**: bytes and file counts per first-level subfolder, with a click to filter or drill in. Approved 2026-11-30; not implemented yet.
+- 0.1.4 (build 5) with the top-level folder breakdown is built, tested and installed locally. Public release is pending explicit approval.

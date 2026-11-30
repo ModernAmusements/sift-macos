@@ -80,6 +80,12 @@
 - Results filter locally by file-type category, size band, age and name; a clickable type breakdown shows count and bytes per type.
 - The scanner reads metadata only, stops at 100,000 matches and reports truncation. The feature is released in 0.1.3.
 
+## 2026-11-30 — Folder breakdown
+
+- **Groß & alt** aggregates scanned files by their first path component relative to the selected root; direct files use “Direkt im Ordner”.
+- Clicking a folder row filters the file list and narrows the type totals to that folder. “Alle Ordner” clears it.
+- 30 unit tests and 4 UI tests pass. Built and installed locally as 0.1.4 (build 5); not published yet.
+
 ## 2026-11-30 — 0.1.3 beta release
 
 - The owner approved publishing the file-filter build after testing the local 0.1.3.

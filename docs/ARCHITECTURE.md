@@ -13,7 +13,7 @@ Scanners are actors so directory traversal and hashing do not block the main act
 
 `CleanupScanner` treats immediate cache/log children as single Trash targets, avoiding parent/child double selection. Running app bundle identifiers are excluded. Broken downloads must be at least 24 hours old. DMGs must be at least 30 days old and absent from `hdiutil info -plist`.
 
-`LargeFileScanner` uses allocated file size and access/modification dates. It supports three bounded scopes: large-or-old, small files up to a chosen maximum, and all files. Results stop at 100,000 matches and report truncation. The view filters the returned entries locally by file-type category, size band, age and name, and shows per-type counts and bytes. File classification uses common extension sets first, then `UTType`. `DocumentVersionsService` uses only NSFileVersion, never direct access to `/.DocumentRevisions-V100`.
+`LargeFileScanner` uses allocated file size and access/modification dates. It supports three bounded scopes: large-or-old, small files up to a chosen maximum, and all files. Results stop at 100,000 matches and report truncation. The view filters the returned entries locally by file-type category, size band, age and name, and shows per-type counts and bytes; clicking a top-level folder filters the list and narrows the type totals to that folder. File classification uses common extension sets first, then `UTType`. `DocumentVersionsService` uses only NSFileVersion, never direct access to `/.DocumentRevisions-V100`.
 
 ## Mutation boundary
 
