@@ -2,11 +2,11 @@
 
 **Dein Mac. Aufgeräumt.** A native, local-first Mac cleaner built with SwiftUI and the ModernAmusement Sift design language.
 
-**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.5 beta · **Price:** free, no subscription
+**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.2.0 beta · **Price:** free, no subscription
 
-**Download:** [Sift 0.1.5 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.5-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.5-beta/Sift-0.1.5-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
+**Download:** [Sift 0.2.0 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.2.0-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.2.0-beta/Sift-0.2.0-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
 
-**New in 0.1.5:** scan one chosen folder in Speicher bereinigen, select all filtered findings in one click, keep a persistent selection/action bar and see animated scan progress with elapsed time. Includes all 0.1.4 folder and file filters.
+**New in 0.2.0:** a measured **Speicherübersicht** shows user and system folders, hidden home data, temp data and the largest extra home folders — with one-click access to the matching cleaner and a new whole-folder mode in **Groß & alt**. Temporary APFS clone data is shown separately and never counted as real freeable space. Includes the one-folder cleanup scan, filtered select-all, persistent action bar and animated scan progress from 0.1.5.
 
 ![Sift for macOS dashboard](docs/screenshots/dashboard-dark.png)
 

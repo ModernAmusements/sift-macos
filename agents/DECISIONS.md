@@ -101,6 +101,15 @@
 - `DuplicatesViewModel`, `LargeFilesViewModel` and `DocumentVersionsViewModel` moved into `AppModel`, so scans and selections survive sidebar navigation.
 - Version 0.1.5, build 6.
 
+## 2026-11-30 — APFS clone accounting (local 0.2.0 build 10)
+
+- The first 12-category overview omitted home-root/hidden folders, system `/Library` and temp data, leaving roughly 500 GB unexplained.
+- The audit found 268 Chrome `code_sign_clone` directories, each a 1.5 GB logical APFS clone. Deleting 267 of them freed only 0.12 GB; the reported 389–421 GB was shared-block logical size. This is now a documented example, not a claim that the folder held 389 GB of unique data.
+- Temporary data is measured but excluded from the primary “Gemessene Bereiche” sum and shown in a separate card. The overview names APFS overlap when measured bytes exceed the volume used.
+- The overview now measures system `/Library` app/cache/log/developer areas and the six largest extra home entries. `FileSystem.allocatedSize(includeHidden:)` is used for the overview; cleanup scanners keep hidden-file skipping.
+- The Chrome temp copies were created by our own repeated Chrome/Playwright QA runs. The 267 old copies were deleted with the owner's approval; the newest copy was kept.
+- Version 0.2.0, build 10. Published as `v0.2.0-beta`; installed locally. Website worker `19819ecd-c52d-49bf-9afb-8a4fb0094b90`. Still ad-hoc signed, not notarized.
+
 ## 2026-11-30 — Speicherübersicht (local 0.2.0)
 
 - The overview measures allocated bytes for a fixed list of readable user locations: `/Applications` + `~/Applications`, Documents, Downloads, Desktop, Pictures, Music, Movies, Application Support, Caches, Logs, Developer and `~/.Trash`.

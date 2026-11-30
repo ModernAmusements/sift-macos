@@ -30,6 +30,8 @@ struct StorageOverviewView: View {
 
                 if let report = model.report {
                     breakdown(report)
+                    temporaryDataSection(report)
+                    extraBreakdown(report)
                 } else if !model.isAnalyzing {
                     Card {
                         EmptyState(
@@ -47,8 +49,15 @@ struct StorageOverviewView: View {
                     InlineMessage(text: error, symbol: "exclamationmark.triangle")
                 }
 
+                if let report = model.report, report.overlapBytes > 0 {
+                    InlineMessage(
+                        text: "Die Summe der gemessenen Bereiche liegt um \(Format.bytes(report.overlapBytes)) über dem belegten Speicher. APFS-Klone und Snapshots teilen Blöcke; Einzelgrößen lassen sich deshalb nicht einfach addieren.",
+                        symbol: "arrow.triangle.2.circlepath"
+                    )
+                }
+
                 InlineMessage(
-                    text: "Gemessen werden belegte Blöcke, nicht die Summe der Dateigrößen. APFS-Klone und Snapshots können Größen überlappen. Der graue Rest umfasst Systemdateien, andere Benutzer, versteckte Daten und nicht zugeordnete Ordner.",
+                    text: "Gemessen werden belegte Blöcke, nicht die Summe der Dateigrößen. Der graue Rest umfasst Systemvolumes, Snapshots, andere Benutzer und nicht zugeordnete Daten.",
                     symbol: "info.circle"
                 )
             }
@@ -56,7 +65,6 @@ struct StorageOverviewView: View {
             .animation(.easeInOut(duration: 0.2), value: model.isAnalyzing)
         }
         .background(Theme.background)
-        .task { model.analyzeIfNeeded() }
         .onChange(of: model.report?.scannedAt) { _, _ in
             appModel.refreshStorage()
         }
@@ -89,15 +97,23 @@ struct StorageOverviewView: View {
 
                     HStack(spacing: 22) {
                         Metric(
-                            value: Format.bytes(model.report?.measuredBytes ?? 0),
-                            label: "In benannten Ordnern",
+                            value: model.report.map { Format.bytes($0.measuredBytes) } ?? "—",
+                            label: "Gemessene Bereiche",
                             symbol: "internaldrive"
                         )
-                        Metric(
-                            value: Format.bytes(model.report?.residualBytes ?? 0),
-                            label: "Nicht einzeln erfasst",
-                            symbol: "questionmark.folder"
-                        )
+                        if let overlap = model.report?.overlapBytes, overlap > 0 {
+                            Metric(
+                                value: Format.bytes(overlap),
+                                label: "APFS-Überschneidung",
+                                symbol: "arrow.triangle.2.circlepath"
+                            )
+                        } else {
+                            Metric(
+                                value: model.report.map { Format.bytes($0.residualBytes) } ?? "—",
+                                label: "Nicht einzeln erfasst",
+                                symbol: "questionmark.folder"
+                            )
+                        }
                     }
 
                     HStack(spacing: 10) {
@@ -135,7 +151,7 @@ struct StorageOverviewView: View {
         VStack(spacing: 12) {
             SectionHeader(
                 title: "Was belegt Platz?",
-                detail: "\(Format.bytes(report.measuredBytes)) in \(model.visibleMeasurements.count) Bereichen"
+                detail: "\(Format.bytes(report.categoryBytes)) in \(model.visibleMeasurements.count) Bereichen"
             )
 
             Card(padding: 0) {
@@ -153,10 +169,119 @@ struct StorageOverviewView: View {
                         }
                     }
 
-                    residualRow(report)
+                    if report.residualBytes > 0 {
+                        residualRow(report)
+                    }
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func temporaryDataSection(_ report: StorageOverviewReport) -> some View {
+        if let temporary = report.temporaryMeasurement, temporary.bytes > 0 {
+            VStack(spacing: 12) {
+                SectionHeader(
+                    title: "Temporäre Daten",
+                    detail: "Separat · logische Größe \(Format.bytes(temporary.bytes))"
+                )
+                Card(padding: 0) {
+                    measurementRow(temporary, report: report)
+                }
+                Text("Temporäre Daten bestehen häufig aus APFS-Klonen. Beim Löschen kann deutlich weniger Speicher frei werden als die angezeigte Größe. Die neueste Chrome-Kopie bleibt bei laufendem Chrome erhalten.")
+                    .font(Typo.caption)
+                    .foregroundStyle(Theme.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func extraBreakdown(_ report: StorageOverviewReport) -> some View {
+        if !report.extras.isEmpty {
+            VStack(spacing: 12) {
+                SectionHeader(
+                    title: "Größte weitere Benutzerordner",
+                    detail: "\(Format.bytes(report.extrasBytes)) · direkt im Benutzerordner"
+                )
+
+                Card(padding: 0) {
+                    VStack(spacing: 0) {
+                        ForEach(report.extras) { extra in
+                            extraRow(extra, report: report)
+                            if extra.id != report.extras.last?.id {
+                                Divider().padding(.leading, 72)
+                            }
+                        }
+                    }
+                }
+
+                Text("Diese Einträge liegen direkt in deinem Benutzerordner und wurden in den Kategorien oben nicht einzeln erfasst. Öffne den Ordner, um sie als Ganzes zu prüfen.")
+                    .font(Typo.caption)
+                    .foregroundStyle(Theme.secondaryInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func extraRow(_ extra: StorageExtraItem, report: StorageOverviewReport) -> some View {
+        Button {
+            openExtra(extra)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: extra.isDirectory ? "folder" : "doc")
+                    .font(Typo.headline)
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Theme.fill))
+
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(extra.name)
+                            .font(Typo.headline)
+                            .foregroundStyle(Theme.ink)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 8)
+                        Text(Format.bytes(extra.bytes))
+                            .font(Typo.headline)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.ink)
+                        Text(percentLabel(extra.bytes, report: report))
+                            .font(Typo.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(Theme.tertiaryInk)
+                            .frame(width: 42, alignment: .trailing)
+                    }
+
+                    storageBar(
+                        fraction: fraction(extra.bytes, report: report),
+                        color: Theme.accent
+                    )
+
+                    Text(extra.isDirectory ? "Ordner in deinem Benutzerordner" : "Datei in deinem Benutzerordner")
+                        .font(Typo.caption2)
+                        .foregroundStyle(Theme.tertiaryInk)
+                        .lineLimit(1)
+                }
+
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(extra.isDirectory ? "Im Ordner" : "Ansehen")
+                        .font(Typo.caption)
+                        .foregroundStyle(Theme.accent)
+                    Image(systemName: "chevron.right")
+                        .font(Typo.caption2)
+                        .foregroundStyle(Theme.tertiaryInk)
+                }
+                .frame(width: 74, alignment: .trailing)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel("\(extra.name), \(Format.bytes(extra.bytes))")
+        .accessibilityHint("Öffnet den Benutzerordner für diese Prüfung")
     }
 
     private func measurementRow(_ measurement: StorageMeasurement, report: StorageOverviewReport) -> some View {
@@ -309,10 +434,28 @@ struct StorageOverviewView: View {
             appModel.cleanup.prepareFolderScan(url)
             selection = .cleanup
         case .largeFiles:
-            appModel.largeFiles.prepareFolder(url)
+            appModel.largeFiles.prepareFolder(url, scope: folderScope(for: category))
             selection = .largeFiles
         case .finder:
             NSWorkspace.shared.activateFileViewerSelecting([url])
         }
+    }
+
+    private func folderScope(for category: StorageCategory) -> LargeFileScope {
+        switch category {
+        case .pictures, .music, .movies, .appSupport, .developer, .systemAppSupport, .systemDeveloper, .temporaryData:
+            return .folders
+        default:
+            return .all
+        }
+    }
+
+    private func openExtra(_ extra: StorageExtraItem) {
+        if extra.isDirectory {
+            appModel.largeFiles.prepareFolder(home, scope: .folders)
+        } else {
+            appModel.largeFiles.prepareFolder(extra.url.deletingLastPathComponent(), scope: .all)
+        }
+        selection = .largeFiles
     }
 }

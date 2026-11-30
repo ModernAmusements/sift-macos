@@ -107,6 +107,7 @@ struct FileEntry: Identifiable, Hashable, Sendable {
     let sizeBytes: Int64
     let modifiedAt: Date
     let accessedAt: Date?
+    var isDirectory = false
 
     var id: String { url.standardizedFileURL.path }
     var name: String { url.lastPathComponent }

@@ -19,6 +19,11 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
     case caches
     case logs
     case developer
+    case systemAppSupport
+    case systemCaches
+    case systemLogs
+    case systemDeveloper
+    case temporaryData
     case trash
 
     var id: String { rawValue }
@@ -36,6 +41,11 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
         case .caches: "Caches"
         case .logs: "Protokolle"
         case .developer: "Entwicklerdaten"
+        case .systemAppSupport: "System-App-Daten"
+        case .systemCaches: "System-Caches"
+        case .systemLogs: "System-Protokolle"
+        case .systemDeveloper: "System-Entwicklerdaten"
+        case .temporaryData: "Temporäre Daten"
         case .trash: "Papierkorb"
         }
     }
@@ -53,6 +63,11 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
         case .caches: "Neu erstellbare Programmdaten"
         case .logs: "Protokolle und Absturzberichte"
         case .developer: "Xcode, Simulatoren und Entwicklerwerkzeuge"
+        case .systemAppSupport: "Von Programmen für alle Benutzer abgelegt"
+        case .systemCaches: "Gemeinsame Caches unter /Library"
+        case .systemLogs: "Gemeinsame Protokolle unter /Library"
+        case .systemDeveloper: "Geteilte Xcode- und Simulator-Daten"
+        case .temporaryData: "Kurzlebige Dateien, Caches und Installationsreste"
         case .trash: "Bereits gelöschte Objekte, bis der Papierkorb geleert wird"
         }
     }
@@ -70,6 +85,11 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
         case .caches: "archivebox"
         case .logs: "doc.text.magnifyingglass"
         case .developer: "hammer"
+        case .systemAppSupport: "building.2"
+        case .systemCaches: "archivebox"
+        case .systemLogs: "doc.text"
+        case .systemDeveloper: "hammer"
+        case .temporaryData: "clock.arrow.circlepath"
         case .trash: "trash"
         }
     }
@@ -77,9 +97,9 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
     var destination: StorageCategoryDestination {
         switch self {
         case .applications: .applications
-        case .caches, .logs: .cleanup
+        case .caches, .logs, .systemCaches, .systemLogs: .cleanup
         case .trash: .finder
-        case .documents, .downloads, .desktop, .pictures, .music, .movies, .appSupport, .developer: .largeFiles
+        case .documents, .downloads, .desktop, .pictures, .music, .movies, .appSupport, .developer, .systemAppSupport, .systemDeveloper, .temporaryData: .largeFiles
         }
     }
 
@@ -100,6 +120,11 @@ enum StorageCategory: String, CaseIterable, Identifiable, Sendable {
         case .caches: return [home.appendingPathComponent("Library/Caches")]
         case .logs: return [home.appendingPathComponent("Library/Logs")]
         case .developer: return [home.appendingPathComponent("Library/Developer")]
+        case .systemAppSupport: return [URL(fileURLWithPath: "/Library/Application Support")]
+        case .systemCaches: return [URL(fileURLWithPath: "/Library/Caches")]
+        case .systemLogs: return [URL(fileURLWithPath: "/Library/Logs")]
+        case .systemDeveloper: return [URL(fileURLWithPath: "/Library/Developer")]
+        case .temporaryData: return [FileManager.default.temporaryDirectory.deletingLastPathComponent()]
         case .trash: return [home.appendingPathComponent(".Trash")]
         }
     }
@@ -117,6 +142,15 @@ struct StorageMeasurement: Identifiable, Equatable, Sendable {
     var id: String { category.id }
 }
 
+struct StorageExtraItem: Identifiable, Equatable, Sendable {
+    let url: URL
+    let bytes: Int64
+    let isDirectory: Bool
+
+    var id: String { url.path }
+    var name: String { url.lastPathComponent }
+}
+
 struct StorageAnalysisProgress: Equatable, Sendable {
     let title: String
     let index: Int
@@ -129,9 +163,19 @@ struct StorageOverviewReport: Equatable, Sendable {
     let usedBytes: Int64
     let freeBytes: Int64
     let scannedAt: Date
+    var extras: [StorageExtraItem] = []
 
-    var measuredBytes: Int64 { measurements.reduce(0) { $0 + $1.bytes } }
+    var accountedMeasurements: [StorageMeasurement] {
+        measurements.filter { $0.category != .temporaryData }
+    }
+    var categoryBytes: Int64 { accountedMeasurements.reduce(0) { $0 + $1.bytes } }
+    var extrasBytes: Int64 { extras.reduce(0) { $0 + $1.bytes } }
+    var measuredBytes: Int64 { categoryBytes + extrasBytes }
+    var temporaryMeasurement: StorageMeasurement? {
+        measurements.first { $0.category == .temporaryData }
+    }
     var residualBytes: Int64 { max(0, usedBytes - measuredBytes) }
+    var overlapBytes: Int64 { max(0, measuredBytes - usedBytes) }
     var scaleBytes: Int64 { max(1, max(usedBytes, measuredBytes)) }
     var usedFraction: Double {
         guard totalBytes > 0 else { return 0 }

@@ -128,6 +128,26 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
 
+## 0.2.0 beta release verification (2026-11-30)
+
+- `v0.2.0-beta` is a public prerelease with `Sift-0.2.0-beta.dmg` and checksum. DMG SHA-256 `57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`; size 6,039,054 bytes.
+- Universal Release `x86_64 arm64`, **0.2.0 (build 10)**, ad-hoc signature and `hdiutil verify` pass.
+- Full `./scripts/verify.sh`: **42 unit tests + 6 UI tests, 0 failures**, Debug and Release builds succeeded. One earlier UI run failed with the known automation-mode/host flake and passed on rerun.
+- Installed `/Applications/Sift.app` as **0.2.0 (build 10)** and launched.
+- Website updated to the build-10 DMG/checksum (5.8 MB) and deployed as worker `19819ecd-c52d-49bf-9afb-8a4fb0094b90`; local and production QA passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
+- Public GitHub and website downloads must be compared byte-for-byte with `dist/Sift-0.2.0-beta.dmg`; see the final session record.
+
+## 2026-11-30 — APFS clone accounting and Chrome temp cleanup (local 0.2.0 build 10)
+
+- Owner reported that the first storage overview left ~500 GB unaccounted.
+- Read-only audit found `$TMPDIR/X/com.google.Chrome.code_sign_clone` containing **268 APFS clones of `Google Chrome.app`**, each about 1.5 GB logical, created 19:27–21:56 during the repeated Chrome/Playwright website QA runs.
+- With owner approval, 267 older clones were deleted and the newest was kept. `df` before/after: available 217,107,244 KB → 217,233,488 KB, so only **126,244 KB (~0.12 GB)** was actually freed. The remaining temp folder is about 1.5 GB.
+- Conclusion: the 389–421 GB Chrome number was logical clone size, not unique disk usage. The overview now excludes temporary data from the primary measured sum, displays it in a separate card, and names APFS overlap explicitly when it occurs.
+- The overview now also measures system `/Library`, `/Library/Developer`, temp, and the six largest extra home entries. Real measurement after cleanup: **609.5 GB measured, 766.4 GB used, 156.9 GB residual, 0 GB overlap**. The largest real items: X-Plane 12 136.7 GB, Desktop 99.6 GB, Application Support 68.4 GB, System Application Support 65.7 GB, LM Studio 56.8 GB, Colima 46.4 GB, `.local` 41.0 GB, Pictures 31.0 GB, Developer 24.2 GB, Applications 18.1 GB.
+- `FileSystem.allocatedSize(includeHidden:)` measures hidden files for the overview while cleanup scanners keep the previous hidden-skipping behavior. New test: `testAllocatedSizeCanIncludeHiddenFiles`.
+- Full `./scripts/verify.sh`: **42 unit tests + 6 UI tests, 0 failures**, Debug and Release builds succeeded. Universal 0.2.0 (build 10) installed and launched.
+- Not exercised: deleting X-Plane, LM Studio, Colima or system App Support through the app-to-Trash flow; those require explicit user selection.
+
 ## 2026-11-30 — Speicherübersicht (local 0.2.0)
 
 - New sidebar screen **Speicherübersicht** measures 12 user categories, shows used/free/residual bytes, per-area bars and click-through actions.

@@ -12,7 +12,7 @@ enum FileSystem {
         .isHiddenKey
     ]
 
-    static func allocatedSize(of url: URL) -> Int64 {
+    static func allocatedSize(of url: URL, includeHidden: Bool = false) -> Int64 {
         guard let values = try? url.resourceValues(forKeys: Set(resourceKeys)) else { return 0 }
         if values.isRegularFile == true {
             return Int64(values.totalFileAllocatedSize ?? values.fileSize ?? 0)
@@ -21,7 +21,7 @@ enum FileSystem {
         guard let enumerator = FileManager.default.enumerator(
             at: url,
             includingPropertiesForKeys: resourceKeys,
-            options: [.skipsHiddenFiles],
+            options: includeHidden ? [] : [.skipsHiddenFiles],
             errorHandler: { _, _ in true }
         ) else { return 0 }
 
@@ -101,29 +101,24 @@ enum FileSafety {
         let path = url.standardizedFileURL.resolvingSymlinksInPath().path
         guard path.hasPrefix("/"), path != "/" else { return false }
 
-        // /Applications is read-only during a scan and is useful for finding
-        // leftover installers. Specific system caches/log folders are allowed
-        // too; the rest of /Library stays protected.
+        // /Applications and /Library are read-only during a scan. Removing their
+        // contents still goes through canTrash and an explicit selection; the
+        // fixed system roots below stay blocked.
         if path == "/Applications" || path.hasPrefix("/Applications/") {
             return true
         }
-        let allowedLibraryFolders = [
-            "/Library/Caches",
-            "/Library/Logs",
-            "/Library/Application Support/CrashReporter"
-        ]
-        if allowedLibraryFolders.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
+        if path == "/Library" || path.hasPrefix("/Library/") {
             return true
         }
 
-        let blockedRoots = ["/System", "/Library", "/usr", "/bin", "/sbin", "/private", "/dev", "/cores"]
+        let blockedRoots = ["/System", "/usr", "/bin", "/sbin", "/private", "/dev", "/cores"]
         return !blockedRoots.contains { blocked in
             path == blocked || path.hasPrefix(blocked + "/")
         }
     }
 
     static func scanFolderErrorMessage(for url: URL) -> String {
-        "Der Ordner „\(url.path)“ ist ein geschützter Systembereich. Wähle einen Ordner in deinem Benutzerordner, in /Applications, /Library/Caches oder /Library/Logs."
+        "Der Ordner „\(url.path)“ ist ein geschützter Systembereich. Wähle einen Ordner in deinem Benutzerordner, in /Applications oder /Library."
     }
 }
 

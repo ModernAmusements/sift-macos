@@ -6,7 +6,7 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 
 | Requested capability | Sift implementation |
 | --- | --- |
-| Space overview | Measured allocated bytes for applications, documents, downloads, desktop, pictures, music, movies, app data, caches, logs, developer data and Trash; residual “not individually captured” bytes; click-through to the matching cleaner or file list |
+| Space overview | Measured allocated bytes for user, system `/Library`, developer, temp and the largest extra home folders; user and system caches/logs, media, app data and Trash; separate APFS-clone-aware temp card; residual “not individually captured” bytes; click-through to the matching cleaner or folder list |
 | Space cleanup | User caches/logs, crash reports, broken downloads, old unmounted DMGs; optional scan of one chosen folder; selected items move to Trash |
 | Bulk selection | Select all filtered findings in cleanup, large-file, duplicate and protection scans without clicking every row; a persistent action bar keeps count/bytes and the Trash action visible |
 | Personalized cleanup tips | Dashboard rules use measured free space, largest cleanup category and latest protection result |

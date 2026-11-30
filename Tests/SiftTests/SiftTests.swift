@@ -152,8 +152,9 @@ final class SiftTests: XCTestCase {
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/")))
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/System")))
         XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Applications")))
+        XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library")))
         XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library/Caches")))
-        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library")))
+        XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library/Developer/CoreSimulator")))
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/usr/local")))
 
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftScan-\(UUID().uuidString)")
@@ -232,6 +233,18 @@ final class SiftTests: XCTestCase {
         } catch {
             XCTAssertNotNil(error.localizedDescription)
         }
+    }
+
+    func testAllocatedSizeCanIncludeHiddenFiles() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftHidden-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(repeating: 1, count: 8_192).write(to: root.appendingPathComponent("visible.bin"))
+        try Data(repeating: 2, count: 8_192).write(to: root.appendingPathComponent(".hidden.bin"))
+
+        let withoutHidden = FileSystem.allocatedSize(of: root)
+        let withHidden = FileSystem.allocatedSize(of: root, includeHidden: true)
+        XCTAssertGreaterThan(withHidden, withoutHidden)
     }
 
     func testFileSystemSkipsSymbolicLinkDirectories() throws {
@@ -317,6 +330,38 @@ final class SiftTests: XCTestCase {
         criteria.includesOldSmallFiles = false
         let result = try await LargeFileScanner().scan(root: root, criteria: criteria)
         XCTAssertEqual(result.files.map(\.name), ["small.bin"])
+    }
+
+    func testLargeFileScannerFolderModeListsImmediateDirectories() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftFolders-\(UUID().uuidString)")
+        let large = root.appendingPathComponent("Large")
+        let small = root.appendingPathComponent("Small")
+        try FileManager.default.createDirectory(at: large, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: small, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data(repeating: 1, count: 4_096).write(to: large.appendingPathComponent("payload.bin"))
+        try Data(repeating: 2, count: 128).write(to: small.appendingPathComponent("payload.bin"))
+        try Data("file".utf8).write(to: root.appendingPathComponent("single.txt"))
+        try FileManager.default.createSymbolicLink(at: root.appendingPathComponent("link"), withDestinationURL: large)
+
+        let result = try await LargeFileScanner().scanFolders(root: root)
+        XCTAssertEqual(result.folders.map(\.name), ["Large", "Small"])
+        XCTAssertTrue(result.folders.allSatisfy(\.isDirectory))
+        XCTAssertFalse(result.wasTruncated)
+    }
+
+    func testLargeFileScannerFolderModeRespectsLimit() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftFolderLimit-\(UUID().uuidString)")
+        for name in ["A", "B"] {
+            let folder = root.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data(repeating: 1, count: 512).write(to: folder.appendingPathComponent("data.bin"))
+        }
+        defer { try? FileManager.default.removeItem(at: root) }
+
+        let result = try await LargeFileScanner().scanFolders(root: root, folderLimit: 1)
+        XCTAssertEqual(result.folders.count, 1)
+        XCTAssertTrue(result.wasTruncated)
     }
 
     func testLargeFileScannerTruncatesAtCandidateLimit() async throws {
@@ -406,6 +451,45 @@ final class SiftTests: XCTestCase {
         XCTAssertEqual(report.residualBytes, 3_500)
         XCTAssertEqual(report.scaleBytes, 6_000)
         XCTAssertEqual(report.usedFraction, 0.6, accuracy: 0.001)
+    }
+
+    func testStorageOverviewReportAccountsForExtraHomeFoldersAndOverlap() {
+        let measurements = [
+            StorageMeasurement(category: .documents, bytes: 5_000, isReadable: true)
+        ]
+        let extras = [
+            StorageExtraItem(url: URL(fileURLWithPath: "/Users/example/X-Plane 12"), bytes: 3_000, isDirectory: true),
+            StorageExtraItem(url: URL(fileURLWithPath: "/Users/example/.lmstudio"), bytes: 1_500, isDirectory: true)
+        ]
+        let report = StorageOverviewReport(
+            measurements: measurements,
+            totalBytes: 20_000,
+            usedBytes: 8_000,
+            freeBytes: 12_000,
+            scannedAt: Date(),
+            extras: extras
+        )
+        XCTAssertEqual(report.measuredBytes, 9_500)
+        XCTAssertEqual(report.residualBytes, 0)
+        XCTAssertEqual(report.overlapBytes, 1_500)
+    }
+
+    func testStorageOverviewKeepsTemporaryDataOutOfTheMeasuredSum() {
+        let measurements = [
+            StorageMeasurement(category: .documents, bytes: 2_000, isReadable: true),
+            StorageMeasurement(category: .temporaryData, bytes: 900_000, isReadable: true)
+        ]
+        let report = StorageOverviewReport(
+            measurements: measurements,
+            totalBytes: 10_000,
+            usedBytes: 5_000,
+            freeBytes: 5_000,
+            scannedAt: Date()
+        )
+        XCTAssertEqual(report.measuredBytes, 2_000)
+        XCTAssertEqual(report.residualBytes, 3_000)
+        XCTAssertEqual(report.temporaryMeasurement?.bytes, 900_000)
+        XCTAssertEqual(report.overlapBytes, 0)
     }
 
     func testStorageOverviewReportClampsResidualAndScale() {

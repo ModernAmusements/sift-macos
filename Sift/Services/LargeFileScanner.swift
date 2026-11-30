@@ -14,8 +14,14 @@ struct LargeFileScanResult: Sendable {
     let wasTruncated: Bool
 }
 
+struct FolderScanResult: Sendable {
+    let folders: [FileEntry]
+    let wasTruncated: Bool
+}
+
 actor LargeFileScanner {
     static let candidateLimit = 100_000
+    static let folderLimit = 500
 
     private struct ScanLimitReached: Error {}
 
@@ -59,6 +65,48 @@ actor LargeFileScanner {
         return LargeFileScanResult(
             files: files.sorted { $0.sizeBytes > $1.sizeBytes },
             candidateCount: count,
+            wasTruncated: wasTruncated
+        )
+    }
+
+    func scanFolders(
+        root: URL,
+        folderLimit: Int = LargeFileScanner.folderLimit,
+        onProgress: (@Sendable (Int) -> Void)? = nil
+    ) async throws -> FolderScanResult {
+        let limit = max(1, folderLimit)
+        let children = try FileManager.default.contentsOfDirectory(
+            at: root,
+            includingPropertiesForKeys: FileSystem.resourceKeys,
+            options: [.skipsHiddenFiles]
+        )
+        var folders: [FileEntry] = []
+        var wasTruncated = false
+
+        for url in children {
+            try Task.checkCancellation()
+            guard let values = try? url.resourceValues(forKeys: Set(FileSystem.resourceKeys)),
+                  values.isDirectory == true,
+                  values.isSymbolicLink != true else { continue }
+            if folders.count >= limit {
+                wasTruncated = true
+                break
+            }
+            let size = FileSystem.allocatedSize(of: url)
+            guard size > 0 else { continue }
+            folders.append(FileEntry(
+                url: url,
+                sizeBytes: size,
+                modifiedAt: values.contentModificationDate ?? .distantPast,
+                accessedAt: values.contentAccessDate,
+                isDirectory: true
+            ))
+            onProgress?(folders.count)
+        }
+
+        try Task.checkCancellation()
+        return FolderScanResult(
+            folders: folders.sorted { $0.sizeBytes > $1.sizeBytes },
             wasTruncated: wasTruncated
         )
     }

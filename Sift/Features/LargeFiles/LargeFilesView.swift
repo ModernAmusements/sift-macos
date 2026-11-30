@@ -5,6 +5,7 @@ enum LargeFileScope: String, CaseIterable, Identifiable {
     case largeOrOld
     case small
     case all
+    case folders
 
     var id: String { rawValue }
 
@@ -13,6 +14,7 @@ enum LargeFileScope: String, CaseIterable, Identifiable {
         case .largeOrOld: "Groß & alt"
         case .small: "Kleine Dateien"
         case .all: "Alle Dateien"
+        case .folders: "Ordner"
         }
     }
 }
@@ -102,10 +104,10 @@ final class LargeFilesViewModel: ObservableObject {
         typesByID[file.id] ?? .other
     }
 
-    func prepareFolder(_ url: URL) {
+    func prepareFolder(_ url: URL, scope: LargeFileScope = .all) {
         guard FileSafety.canScanFolder(url) else { return }
         rootURL = url
-        scope = .all
+        self.scope = scope
         clearResults()
     }
 
@@ -133,6 +135,7 @@ final class LargeFilesViewModel: ObservableObject {
         scanStartedAt = Date()
         let scanID = UUID()
         activeScanID = scanID
+        let scanScope = scope
 
         var criteria = LargeFileCriteria()
         switch scope {
@@ -146,7 +149,7 @@ final class LargeFilesViewModel: ObservableObject {
             criteria.maximumBytes = Int64(smallMaximumMegabytes * 1_000_000)
             criteria.unusedInterval = 0
             criteria.includesOldSmallFiles = false
-        case .all:
+        case .all, .folders:
             criteria.minimumBytes = 0
             criteria.maximumBytes = nil
             criteria.unusedInterval = 0
@@ -155,24 +158,50 @@ final class LargeFilesViewModel: ObservableObject {
 
         task = Task {
             do {
-                let result = try await scanner.scan(
-                    root: root,
-                    criteria: criteria,
-                    onProgress: { [weak self] count in
-                        Task { @MainActor [weak self] in
-                            guard let self, self.isScanning, self.activeScanID == scanID else { return }
-                            self.scanActivity = "\(count.formatted()) Dateien gelesen …"
+                if scanScope == .folders {
+                    let result = try await scanner.scanFolders(
+                        root: root,
+                        onProgress: { [weak self] count in
+                            Task { @MainActor [weak self] in
+                                guard let self, self.isScanning, self.activeScanID == scanID else { return }
+                                self.scanActivity = "\(count.formatted()) Ordner gemessen …"
+                            }
                         }
-                    }
-                )
-                guard !Task.isCancelled, activeScanID == scanID else { return }
-                allFiles = result.files
-                wasTruncated = result.wasTruncated
-                hasScanned = true
-                lastScanAt = Date()
-                selectedIDs = []
-                rebuildSummaries()
-                applyFilters()
+                    )
+                    guard !Task.isCancelled, activeScanID == scanID else { return }
+                    allFiles = result.folders
+                    wasTruncated = result.wasTruncated
+                    hasScanned = true
+                    lastScanAt = Date()
+                    selectedIDs = []
+                    selectedTypes = Set(FileTypeCategory.allCases)
+                    selectedFolder = nil
+                    foldersByID = [:]
+                    typeSummaries = []
+                    folderSummaries = []
+                    typesByID = [:]
+                    sizesByID = Dictionary(uniqueKeysWithValues: result.folders.map { ($0.id, $0.sizeBytes) })
+                    applyFilters()
+                } else {
+                    let result = try await scanner.scan(
+                        root: root,
+                        criteria: criteria,
+                        onProgress: { [weak self] count in
+                            Task { @MainActor [weak self] in
+                                guard let self, self.isScanning, self.activeScanID == scanID else { return }
+                                self.scanActivity = "\(count.formatted()) Dateien gelesen …"
+                            }
+                        }
+                    )
+                    guard !Task.isCancelled, activeScanID == scanID else { return }
+                    allFiles = result.files
+                    wasTruncated = result.wasTruncated
+                    hasScanned = true
+                    lastScanAt = Date()
+                    selectedIDs = []
+                    rebuildSummaries()
+                    applyFilters()
+                }
             } catch {
                 if !(error is CancellationError) { message = error.localizedDescription }
             }
@@ -370,7 +399,7 @@ struct LargeFilesView: View {
             VStack(spacing: 24) {
                 PageHeader(
                     title: "Groß & alt",
-                    subtitle: "Große, kleine, alte oder alle Dateien nach Größe, Typ, Alter und Name filtern. Keine Datei ist vorausgewählt.",
+                    subtitle: "Große, kleine, alte oder alle Dateien und Ordner nach Größe, Typ, Alter und Name prüfen. Nichts ist vorausgewählt.",
                     symbol: "externaldrive"
                 )
 
@@ -417,7 +446,7 @@ struct LargeFilesView: View {
                     bytes: model.selectedBytes,
                     detail: model.isTrashing
                         ? "\(model.trashCompleted) von \(model.trashTotal) bewegt …"
-                        : (model.selectedCount == 0 ? "Alle auswählen markiert die aktuell gefilterten Dateien." : nil),
+                        : (model.selectedCount == 0 ? "Alle auswählen markiert die aktuell gefilterten \(resultNoun)." : nil),
                     isBusy: model.isTrashing,
                     actionTitle: "In den Papierkorb",
                     onClear: { model.clearSelection() }
@@ -426,11 +455,11 @@ struct LargeFilesView: View {
                 }
             }
         }
-        .alert("Dateien in den Papierkorb bewegen?", isPresented: $confirm) {
+        .alert("Objekte in den Papierkorb bewegen?", isPresented: $confirm) {
             Button("Abbrechen", role: .cancel) {}
             Button("\(Format.bytes(model.selectedBytes)) bewegen") { Task { await model.trashSelected() } }
         } message: {
-            Text("\(model.selectedCount) Dateien · \(Format.bytes(model.selectedBytes)) werden in den Papierkorb bewegt. Du kannst sie dort wiederherstellen.")
+            Text("\(model.selectedCount) Objekte · \(Format.bytes(model.selectedBytes)) werden in den Papierkorb bewegt. Du kannst sie dort wiederherstellen.")
         }
     }
 
@@ -505,6 +534,11 @@ struct LargeFilesView: View {
                             .font(Typo.caption)
                             .foregroundStyle(Theme.secondaryInk)
                             .fixedSize(horizontal: false, vertical: true)
+                    case .folders:
+                        Text("Listet die unmittelbaren Unterordner mit ihrer belegten Größe. So lässt sich ein großer Ordner wie ein Simulator- oder Projektordner als Ganzes prüfen und in den Papierkorb bewegen.")
+                            .font(Typo.caption)
+                            .foregroundStyle(Theme.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
                 }
@@ -526,7 +560,7 @@ struct LargeFilesView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Ergebnisse filtern").font(Typo.title3)
-                        Text("\(model.visibleFiles.count) von \(model.allFiles.count) Dateien · \(Format.bytes(model.scannedBytes))")
+                        Text("\(model.visibleFiles.count) von \(model.allFiles.count) \(resultNoun) · \(Format.bytes(model.scannedBytes))")
                             .font(Typo.footnote)
                             .monospacedDigit()
                             .foregroundStyle(Theme.secondaryInk)
@@ -691,13 +725,13 @@ struct LargeFilesView: View {
                 SectionHeader(
                     title: "Ergebnisse",
                     detail: model.visibleFiles.count == model.allFiles.count
-                        ? "\(model.allFiles.count) Dateien"
-                        : "\(model.visibleFiles.count) von \(model.allFiles.count) Dateien"
+                        ? "\(model.allFiles.count) \(resultNoun)"
+                        : "\(model.visibleFiles.count) von \(model.allFiles.count) \(resultNoun)"
                 )
                 Spacer(minLength: 12)
                 Button("Alle auswählen") { model.selectAllVisible() }
                     .disabled(model.visibleFiles.isEmpty || model.isTrashing)
-                    .accessibilityHint("Wählt alle aktuell gefilterten Dateien aus")
+                    .accessibilityHint("Wählt alle aktuell gefilterten \(resultNoun) aus")
                 Button("Auswahl aufheben", action: model.clearSelection)
                     .disabled(model.selectedIDs.isEmpty || model.isTrashing)
             }
@@ -714,8 +748,8 @@ struct LargeFilesView: View {
                 Card {
                     EmptyState(
                         symbol: "line.3.horizontal.decrease.circle",
-                        title: "Keine Dateien für diese Filter",
-                        message: "Passe Dateityp, Größe, Alter oder den Namen an."
+                        title: "Keine \(resultNoun) für diese Filter",
+                        message: "Passe Größe, Alter oder den Namen an."
                     )
                 }
             } else {
@@ -727,7 +761,7 @@ struct LargeFilesView: View {
                                     .toggleStyle(.checkbox)
                                     .labelsHidden()
                                     .accessibilityLabel("\(file.name) auswählen")
-                                Image(systemName: model.type(for: file).symbol)
+                                Image(systemName: file.isDirectory ? "folder" : model.type(for: file).symbol)
                                     .foregroundStyle(Theme.accent)
                                     .frame(width: 26)
                                 VStack(alignment: .leading, spacing: 3) {
@@ -755,8 +789,12 @@ struct LargeFilesView: View {
         }
     }
 
+    private var resultNoun: String {
+        model.scope == .folders ? "Ordner" : "Dateien"
+    }
+
     private func detail(for file: FileEntry) -> String {
-        var parts = [model.type(for: file).title]
+        var parts = [file.isDirectory ? "Ordner" : model.type(for: file).title]
         if let accessed = file.accessedAt {
             parts.append("Zuletzt geöffnet: \(Format.date(accessed))")
         }

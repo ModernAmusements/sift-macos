@@ -1,4 +1,4 @@
-# Release notes — 0.1.5 beta
+# Release notes — 0.2.0 beta
 
 Public source: https://github.com/ModernAmusements/sift-macos
 
@@ -18,17 +18,17 @@ Verified with:
 lipo -info build/UniversalData/Build/Products/Release/Sift.app/Contents/MacOS/Sift
 # Architectures: x86_64 arm64
 codesign --verify --deep --strict build/UniversalData/Build/Products/Release/Sift.app
-hdiutil verify dist/Sift-0.1.5-beta.dmg
+hdiutil verify dist/Sift-0.2.0-beta.dmg
 ```
 
-The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized. SHA-256: `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
+The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized. SHA-256: `57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`.
 
 ## Website assets
 
-The live landing page uses the 0.1.5 assets and was deployed on 2026-11-30 (worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
+The landing page uses the 0.2.0 build-10 assets and was deployed on 2026-11-30 as worker version `19819ecd-c52d-49bf-9afb-8a4fb0094b90`. Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 
-- `/downloads/Sift-0.1.5-beta.dmg`
-- `/downloads/Sift-0.1.5-beta.dmg.sha256`
+- `/downloads/Sift-0.2.0-beta.dmg`
+- `/downloads/Sift-0.2.0-beta.dmg.sha256`
 - `/images/sift/dashboard-light.png`
 - `/images/sift/dashboard-dark.png`
 - `/images/sift/app-icon.png`
@@ -65,6 +65,12 @@ SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs
 ```
 
 No notarization is claimed. The website was deployed separately on 2026-11-30 with the 0.1.2 assets.
+
+## Public beta release (2026-11-30) — 0.2.0
+
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.2.0-beta
+
+The 0.2.0 beta adds the measured Speicherübersicht, whole-folder selection in **Groß & alt**, system `/Library`/temp/extra-home measurement and APFS-clone-aware accounting. DMG SHA-256: `57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`. Universal build installed as 0.2.0 (build 10); ad-hoc signed and unnotarized. `./scripts/verify.sh` is green with 42 unit + 6 UI tests; one UI run flaked with the known automation-mode timeout and passed on rerun. Website commit and worker version `19819ecd-c52d-49bf-9afb-8a4fb0094b90`; production QA passed.
 
 ## Public beta release (2026-11-30) — 0.1.5
 

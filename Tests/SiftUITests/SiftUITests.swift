@@ -53,7 +53,8 @@ final class SiftUITests: XCTestCase {
         storage.click()
         XCTAssertTrue(app.staticTexts["Speicherübersicht"].firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["Speicher bereinigen"].firstMatch.exists)
-        XCTAssertTrue(app.staticTexts["In benannten Ordnern"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["Gemessene Bereiche"].firstMatch.exists)
+        XCTAssertTrue(app.buttons["Speicher jetzt messen"].firstMatch.exists)
     }
 
     @MainActor

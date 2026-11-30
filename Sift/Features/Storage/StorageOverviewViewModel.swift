@@ -14,12 +14,7 @@ final class StorageOverviewViewModel: ObservableObject {
     private var activeScanID: UUID?
 
     var visibleMeasurements: [StorageMeasurement] {
-        report?.measurements.filter { $0.bytes > 0 } ?? []
-    }
-
-    func analyzeIfNeeded() {
-        guard report == nil, !isAnalyzing else { return }
-        analyze()
+        report?.accountedMeasurements.filter { $0.bytes > 0 } ?? []
     }
 
     func analyze() {
