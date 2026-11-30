@@ -83,3 +83,12 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - GitHub reports the DMG digest `sha256:d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`.
 - Independent public `curl -fL` download was byte-identical with `dist/Sift-0.1.0-beta.dmg`; release page returned HTTP 200.
 - `security find-identity` still shows no Developer ID Application and `notarytool` has no credentials. The owner explicitly chose this **unnotarized** prerelease; do not describe it as notarized or generally available.
+
+## 0.1.1 beta release verification (2026-11-30)
+
+- `gh release view v0.1.1-beta --json tagName,isPrerelease,assets` confirms a public prerelease with `Sift-0.1.1-beta.dmg` (5,400,981 bytes) and the checksum file. GitHub reports the DMG digest `sha256:b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`.
+- Independent public `curl -fL` downloads of the DMG and checksum matched the local files byte-for-byte; `hdiutil verify` passed on the public DMG.
+- `./scripts/verify.sh` stayed green: **26 tests (23 unit + 3 UI), 0 failures**, Debug and Release builds succeeded. One UI navigation test failed once and passed on rerun; treat it as the known UI-automation flake, not an app failure.
+- Live in-app check on 0.1.1: a temporary UI test clicked **Nach Sift-Updates suchen** and observed **Sift 0.1.1 ist aktuell.** against the published `v0.1.1-beta`. The temporary test was removed; the committed suite stays offline.
+- Installed `/Applications/Sift.app` from the universal Release build: **0.1.1 (build 2)**, `x86_64 arm64`, `codesign --verify --deep --strict` passes, self-update strings present. The previous 0.1.0 app was moved to `~/.Trash/Sift-0.1.0-beta-20261130-174033.app`.
+- Still ad-hoc signed, not notarized. `MA_WEBSITE` still links the 0.1.0 assets and was not deployed for 0.1.1.

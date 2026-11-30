@@ -18,6 +18,7 @@
 - 26 tests passed: 23 unit tests and 3 UI tests.
 - `codesign --verify --deep --strict` passes with an **ad-hoc** signature.
 - `hdiutil verify` passes for the published DMG.
+- An independent public `curl -fL` download matched the local artifact byte-for-byte.
 
 ## Beta warning
 

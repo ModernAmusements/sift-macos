@@ -63,7 +63,7 @@ No deployment or notarization has been claimed by creating the beta DMG.
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta
 
-The owner chose to install the new build and publish an unnotarized 0.1.1 prerelease so the manual self-update check has a newer release to find. The release includes the universal DMG and checksum, states that it is ad-hoc signed and not notarized, and recommends disposable test folders. DMG SHA-256: `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`.
+The owner chose to install the new build and publish an unnotarized 0.1.1 prerelease so the manual self-update check has a newer release to find. The release includes the universal DMG and checksum, states that it is ad-hoc signed and not notarized, and recommends disposable test folders. DMG SHA-256: `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`. Public download matched the local artifact byte-for-byte and `hdiutil verify` passed.
 
 ## Public beta release (2026-11-29)
 
