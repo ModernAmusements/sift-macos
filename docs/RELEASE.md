@@ -70,7 +70,7 @@ No notarization is claimed. The website was deployed separately on 2026-11-30 wi
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.5-beta
 
-The 0.1.5 beta adds one-folder cleanup scans, filtered select-all, a persistent selection/action bar, typed scan progress with an animated banner and navigation-persistent scan models. DMG SHA-256: `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.5 (build 6). It remains ad-hoc signed and unnotarized. UI tests could not run because the local runner timed out enabling automation mode.
+The 0.1.5 beta adds one-folder cleanup scans, filtered select-all, a persistent selection/action bar, typed scan progress with an animated banner and navigation-persistent scan models. DMG SHA-256: `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.5 (build 6). It remains ad-hoc signed and unnotarized. `./scripts/verify.sh` is green with 34 unit + 5 UI tests; the UI runner initially timed out enabling automation mode and passed after the host recovered.
 
 ## Public beta release (2026-11-30) — 0.1.4
 

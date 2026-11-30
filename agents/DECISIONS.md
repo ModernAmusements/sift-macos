@@ -107,7 +107,7 @@
 - Version 0.1.5, build 6, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
 - `v0.1.5-beta` is a public prerelease with the universal DMG and checksum; GitHub and website downloads are byte-identical (`53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`).
 - The website was updated to the 0.1.5 DMG/checksum, committed as `8b09f3e`, and deployed on 2026-11-30 as worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`.
-- UI tests remain unexecuted because the local runner timed out enabling automation mode. This is recorded as a host limitation, not a passing claim.
+- `./scripts/verify.sh` is green: 34 unit tests + 5 UI tests, 0 failures. The UI runner initially timed out enabling automation mode, then passed all five after the host recovered without a code change.
 
 ## 2026-11-30 — 0.1.3 beta release
 

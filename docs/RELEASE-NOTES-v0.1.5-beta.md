@@ -18,12 +18,12 @@
 ## Verification
 
 - Universal Release build for **arm64 + x86_64**.
-- Unit tests: **34 passed, 0 failures**.
-- UI tests: **5 defined**. The local UI test runner could not enable macOS automation mode in this session (`Timed out while enabling automation mode`), so the five UI tests were not executed here. The new scope-card UI test is committed but untested.
+- `./scripts/verify.sh` green: **34 unit tests + 5 UI tests, 0 failures**, Debug and Release builds succeeded. The UI runner initially timed out enabling macOS automation mode, then passed all five tests after the host recovered; no code change was made for that rerun.
+- The new UI test `testCleanupShowsScanScopeControl` verifies the segmented scope control and both options.
 - `codesign --verify --deep --strict` passes with an **ad-hoc** signature.
 - `hdiutil verify` passes for the published DMG.
 - Disposable-fixture tests cover the new one-folder cleanup scan, its 20,000-candidate limit, system-folder refusal and the existing file-safety boundaries.
-- Not exercised: choosing a real folder through `NSOpenPanel`, selecting and trashing 40,000 real files, or a real UI automation run.
+- Not exercised: choosing a real folder through `NSOpenPanel`, selecting and trashing 40,000 real files, or a real one-folder cleanup on user data.
 
 ## Beta warning
 

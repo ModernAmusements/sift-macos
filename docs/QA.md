@@ -134,14 +134,15 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Bulk selection is explicit in cleanup, large files, duplicates and protection. "Alle auswählen" applies to the current filter; no item is selected automatically. A persistent bottom bar shows count, bytes, Trash progress and the action.
 - Scan progress is reported by `CleanupScanner`, `LargeFileScanner` and `DuplicateScanner`, and rendered by `ScanActivityBanner` with phase text, processed count, elapsed time and a Reduce-Motion-aware sweep.
 - `AppModel` now owns the duplicate, large-file and document-version models, so results and selections survive sidebar navigation. `RootView` no longer resets the detail view on every selection change.
-- New unit tests: `testFileSafetyAllowsUserFoldersButBlocksSystemRoots`, `testCleanupScannerFindsCandidatesInSingleFolder`, `testCleanupScannerFolderLimitTruncates`, `testCleanupScannerRefusesSystemFolder`. **34 unit tests pass, 0 failures**.
+- New unit tests: `testFileSafetyAllowsUserFoldersButBlocksSystemRoots`, `testCleanupScannerFindsCandidatesInSingleFolder`, `testCleanupScannerFolderLimitTruncates`, `testCleanupScannerRefusesSystemFolder`.
+- `./scripts/verify.sh` green: **34 unit tests + 5 UI tests, 0 failures**, Debug and Release builds succeeded. The UI runner initially timed out with `Timed out while enabling automation mode` on several attempts, then all five UI tests passed after the host recovered. No app code changed between the failed and passing UI runs.
 - Debug and Release builds succeeded. Universal Release **0.1.5 (build 6)**, `x86_64 arm64`, ad-hoc signature verified.
 - `hdiutil verify` passed for `dist/Sift-0.1.5-beta.dmg`; SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Installed `/Applications/Sift.app` is **0.1.5 (build 6)** and stayed running after launch. The previous 0.1.4 app was moved to `~/.Trash/`.
 - `gh release view v0.1.5-beta` confirms a public prerelease with the DMG and checksum; GitHub reports `sha256:53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Independent public GitHub and website downloads were byte-identical with `dist/Sift-0.1.5-beta.dmg`; `hdiutil verify` passed on both. The website commit `8b09f3e` deployed as worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`, and production QA passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
-- **UI tests not executed:** the runner failed before bootstrap with `Timed out while enabling automation mode` on repeated attempts. The five committed UI tests, including the new `testCleanupShowsScanScopeControl`, remain unverified in this session.
-- Not exercised: choosing a real folder through `NSOpenPanel`, trashing a large real selection, and UI automation.
+- **UI tests passed:** all five, including the new `testCleanupShowsScanScopeControl`, passed in 29.6 s after the host recovered from the earlier automation-mode timeout.
+- Not exercised: choosing a real folder through `NSOpenPanel` and trashing a large real selection.
 
 ## 0.1.4 beta release verification (2026-11-30)
 
