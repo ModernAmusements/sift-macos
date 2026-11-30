@@ -101,6 +101,13 @@
 - `DuplicatesViewModel`, `LargeFilesViewModel` and `DocumentVersionsViewModel` moved into `AppModel`, so scans and selections survive sidebar navigation.
 - Version 0.1.5, build 6.
 
+## 2026-11-30 — 0.2.0 beta release
+
+- The owner requested a session-end release of the current version; version 0.2.0, build 10, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
+- `v0.2.0-beta` is a public prerelease with the universal DMG and checksum; DMG SHA-256 `57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`, size 6,039,054 bytes.
+- Public GitHub and website downloads matched the local artifact byte-for-byte; the website was deployed as worker `19819ecd-c52d-49bf-9afb-8a4fb0094b90` and production QA passed.
+- Full `./scripts/verify.sh` is green: 42 unit + 6 UI tests, 0 failures. Installed `/Applications/Sift.app` is 0.2.0 (build 10).
+
 ## 2026-11-30 — APFS clone accounting (local 0.2.0 build 10)
 
 - The first 12-category overview omitted home-root/hidden folders, system `/Library` and temp data, leaving roughly 500 GB unexplained.

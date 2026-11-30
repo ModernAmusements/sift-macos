@@ -135,7 +135,7 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Full `./scripts/verify.sh`: **42 unit tests + 6 UI tests, 0 failures**, Debug and Release builds succeeded. One earlier UI run failed with the known automation-mode/host flake and passed on rerun.
 - Installed `/Applications/Sift.app` as **0.2.0 (build 10)** and launched.
 - Website updated to the build-10 DMG/checksum (5.8 MB) and deployed as worker `19819ecd-c52d-49bf-9afb-8a4fb0094b90`; local and production QA passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
-- Public GitHub and website downloads must be compared byte-for-byte with `dist/Sift-0.2.0-beta.dmg`; see the final session record.
+- Public GitHub and website downloads were byte-identical with `dist/Sift-0.2.0-beta.dmg`; `hdiutil verify` passed on the public GitHub DMG. GitHub reports digest `sha256:57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`.
 
 ## 2026-11-30 — APFS clone accounting and Chrome temp cleanup (local 0.2.0 build 10)
 

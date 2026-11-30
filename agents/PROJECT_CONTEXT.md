@@ -81,4 +81,7 @@ The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macO
 
 ## Next
 
-- Candidate next steps: verify the five UI tests on a host where automation mode works, add a scan report export (CSV/JSON), Quick Look preview, or file-level cleanup under a chosen folder if the owner wants a broader file mode.
+- Next session: review the real space hogs with the owner (X-Plane 12 136.7 GB, Desktop 99.6 GB, Application Support 68.4 GB, System Application Support 65.7 GB, LM Studio 56.8 GB, Colima 46.4 GB, `.local` 41.0 GB, Pictures 31.0 GB). Do not delete any of them without an explicit per-folder confirmation.
+- Still open: the app moves folders to Trash but does not empty Trash; add/verify an explicit Trash-empty flow only if requested. The system `/Library/Developer` measurement (10.1 GB) undercounts the `du` result (51 GB); investigate symlinks/hidden/allocated-size differences.
+- Refresh dashboard/website screenshots (still from 0.1.4/0.1.5) and keep the known UI-automation flake recorded.
+- Candidate other steps: scan report export (CSV/JSON), Quick Look preview, keep the folder-mode deletion flow in UI tests.
