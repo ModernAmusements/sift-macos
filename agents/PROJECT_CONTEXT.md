@@ -56,3 +56,7 @@ xcodebuild -project Sift.xcodeproj -scheme Sift -destination 'platform=macOS' te
 ```
 
 The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macOS XCTest runner work without a team. Distribution signing belongs in gitignored `Config/Local.xcconfig` (`DEVELOPMENT_TEAM`, `SIFT_SIGNING_IDENTITY`). Do not copy personal identities from the iPhone project. Debug-only launch arguments `-siftLight` and `-siftDark` pin appearance for screenshots.
+
+## Next approved increment
+
+- Add a top-level folder breakdown to **Groß & alt**: bytes and file counts per first-level subfolder, with a click to filter or drill in. Approved 2026-11-30; not implemented yet.
