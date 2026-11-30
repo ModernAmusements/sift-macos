@@ -25,10 +25,10 @@ The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed
 
 ## Website assets
 
-The landing page uses the 0.1.0 assets below. `MA_WEBSITE` has not been updated or deployed for 0.1.1; update those paths before claiming a website download for the new beta.
+The live landing page uses the 0.1.2 assets and was deployed on 2026-11-30 (worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 
-- `/downloads/Sift-0.1.0-beta.dmg`
-- `/downloads/Sift-0.1.0-beta.dmg.sha256`
+- `/downloads/Sift-0.1.2-beta.dmg`
+- `/downloads/Sift-0.1.2-beta.dmg.sha256`
 - `/images/sift/dashboard-light.png`
 - `/images/sift/dashboard-dark.png`
 - `/images/sift/app-icon.png`
@@ -57,13 +57,20 @@ node scripts/verify-sift.mjs
 
 The QA script waits for the shared website preloader, checks desktop/mobile overflow, homepage section, burger link, Canonical/hreflang/OG/Twitter/JSON-LD, sitemap, DMG/checksum and saves screenshots to `output/sift-qa/`.
 
-No deployment or notarization has been claimed by creating the beta DMG.
+Production check:
+
+```bash
+cd ../MA_WEBSITE
+SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs
+```
+
+No notarization is claimed. The website was deployed separately on 2026-11-30 with the 0.1.2 assets.
 
 ## Public beta release (2026-11-30) — 0.1.2 hotfix
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta
 
-The 0.1.2 beta fixes a 21.66 GB duplicate-scan memory blow-up by capping exact candidates at 50,000 and skipping symlinked directories. It includes the manual self-update check. DMG SHA-256: `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. It remains ad-hoc signed and unnotarized.
+The 0.1.2 beta fixes a 21.66 GB duplicate-scan memory blow-up by capping exact candidates at 50,000 and skipping symlinked directories. It includes the manual self-update check. DMG SHA-256: `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.2 (build 3). It remains ad-hoc signed and unnotarized.
 
 ## Public beta release (2026-11-30) — 0.1.1
 

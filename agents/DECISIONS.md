@@ -71,4 +71,4 @@
 
 - The owner chose a public 0.1.2 hotfix after the 0.1.1 duplicate-scan crash, rather than silently replacing the 0.1.1 asset.
 - Version 0.1.2, build 3, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
-- The website is being updated to the 0.1.2 DMG/checksum and deployed separately.
+- The website was updated to the 0.1.2 DMG/checksum, committed as `9bf2653`, and deployed on 2026-11-30 as worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`.

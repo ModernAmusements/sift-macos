@@ -69,7 +69,7 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Rendered SEO assertions passed: production Canonical, hreflang en/de, OG image, Twitter summary card, SoftwareApplication JSON-LD and zero-price offer. Sitemap contains both Sift URLs. DMG, checksum and OG asset return 200.
 - Screenshots reviewed after waiting for the site's 1.75 s preloader: `MA_WEBSITE/output/sift-qa/`.
 - Public DMG mounted from `MA_WEBSITE/public/downloads/`; bit-identical with `dist/`, `codesign --verify --deep --strict` passes, `lipo` reports `x86_64 arm64`, `hdiutil verify` passes.
-- Website is local-only until an explicit Cloudflare deployment. Beta is not notarized.
+- At the time of the 0.1.0 check the website was local-only; it was deployed on 2026-11-30 with the 0.1.2 assets. Beta is not notarized.
 
 ## Public repository verification
 
@@ -99,3 +99,13 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Root cause: the exact scanner accumulated every candidate file before grouping. Fix: stop at **50,000 candidates**, set `wasTruncated`, and show an exact-scan limit message; file enumeration now calls `skipDescendants()` for symlinked directories in both scan and allocated-size traversal.
 - Tests: `testFileSystemSkipsSymbolicLinkDirectories` and `testDuplicateScannerTruncatesAtCandidateLimit`; full suite **28 tests (25 unit + 3 UI), 0 failures**.
 - Not reproduced with a synthetic 50,000-file fixture: the cap is proven with a limit of 2. No real user folder was rescanned.
+
+## 0.1.2 beta release verification (2026-11-30)
+
+- Universal Release **0.1.2 (build 3)**; `codesign --verify --deep --strict` passes with an ad-hoc signature; `hdiutil verify` passes; SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`.
+- Full `./scripts/verify.sh`: **28 tests (25 unit + 3 UI), 0 failures**, Debug and Release builds succeeded.
+- `gh release view v0.1.2-beta` confirms a public prerelease with the DMG and checksum. Public GitHub and website downloads were byte-identical with `dist/Sift-0.1.2-beta.dmg`; both checksum files match.
+- Installed `/Applications/Sift.app` is **0.1.2 (build 3)**, universal, code-signature verified. The previous 0.1.1 app was moved to `~/.Trash/Sift-0.1.1-beta-20261130-180123.app`.
+- Temporary live unit test: `SiftUpdateService().check(currentVersion: "0.1.1")` against the public release list returned `.available` with `0.1.2-beta`; the test was removed afterwards.
+- Website `MA_WEBSITE` commit `9bf2653` deployed as worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`. Local and production `verify-sift.mjs` passed; `/de/sift`, `/en/sift`, DMG and checksum return 200; DMG content type is `application/octet-stream`; screenshots reviewed.
+- Still ad-hoc signed, not notarized. No Developer ID or notarytool evidence exists.
