@@ -44,6 +44,19 @@ final class SiftUITests: XCTestCase {
     }
 
     @MainActor
+    func testStorageOverviewShowsBreakdownAndCleanupEntryPoint() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let storage = app.descendants(matching: .any)["sidebar-storage"].firstMatch
+        XCTAssertTrue(storage.waitForExistence(timeout: 10))
+        storage.click()
+        XCTAssertTrue(app.staticTexts["Speicherübersicht"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Speicher bereinigen"].firstMatch.exists)
+        XCTAssertTrue(app.staticTexts["In benannten Ordnern"].firstMatch.exists)
+    }
+
+    @MainActor
     func testCleanupShowsScanScopeControl() {
         let app = XCUIApplication()
         app.launch()

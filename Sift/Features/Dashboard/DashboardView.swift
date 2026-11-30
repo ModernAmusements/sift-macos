@@ -87,10 +87,12 @@ struct DashboardView: View {
             SectionHeader(title: "Direkt zu den Werkzeugen")
             Card(padding: 0) {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 0) {
+                    tool(.storage, detail: "Was belegt wie viel Platz")
                     tool(.duplicates, detail: "Projekte und Fotos vergleichen")
-                    tool(.performance, detail: "Speicherfresser sauber beenden")
                     tool(.largeFiles, detail: "Große und alte Dateien finden")
+                    tool(.documentVersions, detail: "Alte Dokumentversionen prüfen")
                     tool(.applications, detail: "Programme restlos entfernen")
+                    tool(.performance, detail: "Speicherfresser sauber beenden")
                     tool(.protection, detail: "Startobjekte und Downloads prüfen")
                     tool(.timeMachine, detail: "Lokale Schnappschüsse ausdünnen")
                 }

@@ -390,6 +390,54 @@ final class SiftTests: XCTestCase {
         XCTAssertEqual(FileFolderName.topLevel(for: entry("/tmp/Documents/root.txt"), root: root), "Direkt im Ordner")
     }
 
+    func testStorageOverviewReportComputesMeasuredAndResidualBytes() {
+        let measurements = [
+            StorageMeasurement(category: .documents, bytes: 2_000, isReadable: true),
+            StorageMeasurement(category: .downloads, bytes: 500, isReadable: true)
+        ]
+        let report = StorageOverviewReport(
+            measurements: measurements,
+            totalBytes: 10_000,
+            usedBytes: 6_000,
+            freeBytes: 4_000,
+            scannedAt: Date()
+        )
+        XCTAssertEqual(report.measuredBytes, 2_500)
+        XCTAssertEqual(report.residualBytes, 3_500)
+        XCTAssertEqual(report.scaleBytes, 6_000)
+        XCTAssertEqual(report.usedFraction, 0.6, accuracy: 0.001)
+    }
+
+    func testStorageOverviewReportClampsResidualAndScale() {
+        let measurements = [
+            StorageMeasurement(category: .pictures, bytes: 8_000, isReadable: true)
+        ]
+        let report = StorageOverviewReport(
+            measurements: measurements,
+            totalBytes: 10_000,
+            usedBytes: 1_000,
+            freeBytes: 9_000,
+            scannedAt: Date()
+        )
+        XCTAssertEqual(report.residualBytes, 0)
+        XCTAssertEqual(report.scaleBytes, 8_000)
+    }
+
+    func testStorageCategoryMapsExpectedFoldersAndDestinations() {
+        let home = URL(fileURLWithPath: "/Users/example")
+        XCTAssertEqual(
+            StorageCategory.caches.urls(home: home).map(\.path),
+            ["/Users/example/Library/Caches"]
+        )
+        XCTAssertEqual(
+            StorageCategory.applications.urls(home: home).map(\.path),
+            ["/Applications", "/Users/example/Applications"]
+        )
+        XCTAssertEqual(StorageCategory.caches.destination, .cleanup)
+        XCTAssertEqual(StorageCategory.documents.destination, .largeFiles)
+        XCTAssertEqual(StorageCategory.trash.destination, .finder)
+    }
+
     func testCleanupTipsPrioritizeLowStorage() {
         let tips = CleanupTips.make(
             storage: StorageSnapshot(totalBytes: 1_000, freeBytes: 50),

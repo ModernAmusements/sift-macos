@@ -101,6 +101,14 @@
 - `DuplicatesViewModel`, `LargeFilesViewModel` and `DocumentVersionsViewModel` moved into `AppModel`, so scans and selections survive sidebar navigation.
 - Version 0.1.5, build 6.
 
+## 2026-11-30 — Speicherübersicht (local 0.2.0)
+
+- The overview measures allocated bytes for a fixed list of readable user locations: `/Applications` + `~/Applications`, Documents, Downloads, Desktop, Pictures, Music, Movies, Application Support, Caches, Logs, Developer and `~/.Trash`.
+- It does not scan protected system areas or other users and does not present a guessed “System Data” figure. The gray residual is explicitly “Nicht einzeln erfasst” and equals used capacity minus measured bytes, clamped at zero.
+- Measurement runs sequentially and is cancellable; parallel measurement was tried and made the real 242 GB pass slower (61 s vs 44 s), so the sequential service stayed.
+- Rows are actions, not selections: Caches/Logs open a folder-scoped cleanup, other user folders open Groß & alt, Programme opens the app manager, Trash opens Finder. Nothing is deleted from the overview.
+- Version 0.2.0, build 8. Installed locally; not published until approved.
+
 ## 2026-11-30 — Folder-scan guard relaxed (0.1.6 local hotfix)
 
 - The initial 0.1.5 folder guard rejected the whole of `/Applications` and `/Library`, including the cache/log folders a Mac cleaner user is likely to choose. The owner reported the resulting “Systemordner” alert.

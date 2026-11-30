@@ -128,6 +128,16 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
 
+## 2026-11-30 — Speicherübersicht (local 0.2.0)
+
+- New sidebar screen **Speicherübersicht** measures 12 user categories, shows used/free/residual bytes, per-area bars and click-through actions.
+- Measurement uses `FileSystem.allocatedSize` on `/Applications`, `~/Applications`, Documents, Downloads, Desktop, Pictures, Music, Movies, `~/Library/Application Support`, `~/Library/Caches`, `~/Library/Logs`, `~/Library/Developer` and `~/.Trash`. Protected system areas and other users are not scanned.
+- Real measurement on the owner's Mac: 765.28 GB used, 229.38 GB free, 242.8 GB measured across 10 non-empty areas, 522.47 GB residual. The first run took about 44 s; the progress banner shows area count and elapsed time and can be cancelled.
+- Parallel measurement of three areas was tried and took 61 s on the same data, so the sequential implementation was kept.
+- New unit tests cover report arithmetic, residual clamping and category URLs/destinations. Full `./scripts/verify.sh`: **37 unit tests + 6 UI tests, 0 failures**, Debug and Release builds succeeded.
+- Universal Release **0.2.0 (build 8)**, ad-hoc signed, installed at `/Applications/Sift.app` and launched. Not published.
+- Not exercised: clicking a storage row through to a real cleanup or large-file scan in UI automation. The row action code is covered by types/unit tests but not a live click-through.
+
 ## 2026-11-30 — folder-scan guard fix (local 0.1.6)
 
 - Owner report: choosing a folder produced “Systemordner werden aus Sicherheitsgründen nicht durchsucht.”

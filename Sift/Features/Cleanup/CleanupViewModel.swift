@@ -54,6 +54,12 @@ final class CleanupViewModel: ObservableObject {
         !isScanning && !selectedCategories.isEmpty && (scanScope == .standardLocations || folderURL != nil)
     }
 
+    func prepareFolderScan(_ url: URL) {
+        guard FileSafety.canScanFolder(url) else { return }
+        scanScope = .folder
+        folderURL = url
+    }
+
     func chooseFolder() {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true

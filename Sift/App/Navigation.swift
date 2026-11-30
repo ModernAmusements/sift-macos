@@ -2,6 +2,7 @@ import SwiftUI
 
 enum SidebarSection: String, CaseIterable, Identifiable {
     case dashboard
+    case storage
     case cleanup
     case duplicates
     case largeFiles
@@ -22,6 +23,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .dashboard: "Übersicht"
+        case .storage: "Speicherübersicht"
         case .cleanup: "Speicher bereinigen"
         case .duplicates: "Duplikate"
         case .largeFiles: "Groß & alt"
@@ -42,6 +44,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     var subtitle: String {
         switch self {
         case .dashboard: "Dein Mac auf einen Blick"
+        case .storage: "Was belegt wie viel Platz"
         case .cleanup: "Caches, Logs und überflüssige Dateien"
         case .duplicates: "Exakte Kopien und ähnliche Bilder"
         case .largeFiles: "Speicherfresser und alte Dokumente"
@@ -62,6 +65,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .dashboard: "square.grid.2x2"
+        case .storage: "chart.pie"
         case .cleanup: "sparkles"
         case .duplicates: "square.on.square"
         case .largeFiles: "externaldrive"
@@ -79,7 +83,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         }
     }
 
-    static let cleanupGroup: [SidebarSection] = [.cleanup, .duplicates, .largeFiles, .documentVersions]
+    static let cleanupGroup: [SidebarSection] = [.storage, .cleanup, .duplicates, .largeFiles, .documentVersions]
     static let applicationGroup: [SidebarSection] = [.applications, .updates]
     static let performanceGroup: [SidebarSection] = [.performance, .loginItems, .maintenance]
     static let systemGroup: [SidebarSection] = [.protection, .timeMachine, .visibility, .customization]
@@ -156,6 +160,7 @@ struct RootView: View {
     private var detailView: some View {
         switch selection ?? .dashboard {
         case .dashboard: DashboardView(selection: $selection)
+        case .storage: StorageOverviewView(model: model.storageOverview, selection: $selection)
         case .cleanup: CleanupView(model: model.cleanup)
         case .duplicates: DuplicatesView(model: model.duplicates)
         case .largeFiles: LargeFilesView(model: model.largeFiles)

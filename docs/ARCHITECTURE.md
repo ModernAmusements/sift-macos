@@ -4,7 +4,7 @@
 
 - `SiftApp` registers Neo Grotesque and injects `AppModel`.
 - `RootView` uses a grouped native `NavigationSplitView`; section models are value enums.
-- `AppModel` owns storage and the cleanup, protection, duplicate, large-file and document-version models so scan results and selections survive sidebar navigation.
+- `AppModel` owns storage and the storage-overview, cleanup, protection, duplicate, large-file and document-version models so scan results and selections survive sidebar navigation.
 - Feature views own task-local models where state need not survive navigation.
 
 ## Scanning
@@ -16,6 +16,8 @@ Scanners are actors so directory traversal and hashing do not block the main act
 Scanners report typed phase and count callbacks; the UI renders a Reduce-Motion-aware sweep banner with elapsed time and keeps the previous result visible during a rescan. Results can be selected in bulk, but nothing is selected automatically.
 
 `LargeFileScanner` uses allocated file size and access/modification dates. It supports three bounded scopes: large-or-old, small files up to a chosen maximum, and all files. Results stop at 100,000 matches and report truncation. The view filters the returned entries locally by file-type category, size band, age and name, and shows per-type counts and bytes; clicking a top-level folder filters the list and narrows the type totals to that folder. File classification uses common extension sets first, then `UTType`. `DocumentVersionsService` uses only NSFileVersion, never direct access to `/.DocumentRevisions-V100`.
+
+`StorageOverviewService` measures a fixed list of readable user locations sequentially with `FileSystem.allocatedSize`: `/Applications` plus `~/Applications`, Documents, Downloads, Desktop, Pictures, Music, Movies, `~/Library/Application Support`, `~/Library/Caches`, `~/Library/Logs`, `~/Library/Developer` and `~/.Trash`. It reports per-category bytes, whether a category was readable, and the residual between measured bytes and the volume's used capacity. The residual is explicitly labelled as not individually captured; protected system areas and other users are not silently estimated. No files are written.
 
 ## Mutation boundary
 

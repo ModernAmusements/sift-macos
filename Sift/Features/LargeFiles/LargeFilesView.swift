@@ -102,6 +102,13 @@ final class LargeFilesViewModel: ObservableObject {
         typesByID[file.id] ?? .other
     }
 
+    func prepareFolder(_ url: URL) {
+        guard FileSafety.canScanFolder(url) else { return }
+        rootURL = url
+        scope = .all
+        clearResults()
+    }
+
     func chooseFolder() {
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true

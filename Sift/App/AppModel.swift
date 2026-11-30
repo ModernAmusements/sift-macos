@@ -7,6 +7,7 @@ final class AppModel: ObservableObject {
 
     let cleanup = CleanupViewModel()
     let protection = ProtectionViewModel()
+    let storageOverview = StorageOverviewViewModel()
     let duplicates = DuplicatesViewModel()
     let largeFiles = LargeFilesViewModel()
     let documentVersions = DocumentVersionsViewModel()
