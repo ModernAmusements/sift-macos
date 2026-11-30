@@ -116,5 +116,5 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - New tests cover equal/allocated size thresholds, maximum-size filtering, candidate truncation, extension classification, and combined type/size/age/name filtering. Full suite: **33 tests (29 unit + 4 UI), 0 failures**; Debug and Release builds succeeded.
 - UI test `testLargeFilesShowsScopeAndFilters` opens the screen and finds all three scopes plus the scan button.
 - One UI run flaked with a scroll hit-point error and passed on rerun; recorded as the known UI-automation instability.
-- Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is **not in the public 0.1.2 artifact**.
+- Not exercised: scanning a real 300 GB Documents folder, choosing it through `NSOpenPanel`, filtering then trashing real files. The scan reads metadata only and stops at 100,000 matches. The feature is released in 0.1.3.
 - Local Release build installed at `/Applications/Sift.app` as **0.1.3 (build 4)**; universal, code-signature verified, launched and stayed running. The previous 0.1.2 app was moved to `~/.Trash/Sift-0.1.2-beta-20261130-182156.app`.

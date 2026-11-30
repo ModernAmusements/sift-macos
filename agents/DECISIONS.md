@@ -78,4 +78,10 @@
 - The existing Groß & alt screen was extended instead of adding a separate filter screen.
 - Scopes: large/old (existing behavior), small files up to a chosen maximum, and all files.
 - Results filter locally by file-type category, size band, age and name; a clickable type breakdown shows count and bytes per type.
-- The scanner reads metadata only, stops at 100,000 matches and reports truncation. The public 0.1.2 artifact does not contain this feature yet.
+- The scanner reads metadata only, stops at 100,000 matches and reports truncation. The feature is released in 0.1.3.
+
+## 2026-11-30 — 0.1.3 beta release
+
+- The owner approved publishing the file-filter build after testing the local 0.1.3.
+- Version 0.1.3, build 4, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
+- The website is updated to the 0.1.3 DMG/checksum and deployed separately.

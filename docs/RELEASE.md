@@ -1,4 +1,4 @@
-# Release notes — 0.1.2 beta
+# Release notes — 0.1.3 beta
 
 Public source: https://github.com/ModernAmusements/sift-macos
 
@@ -18,7 +18,7 @@ Verified with:
 lipo -info build/UniversalData/Build/Products/Release/Sift.app/Contents/MacOS/Sift
 # Architectures: x86_64 arm64
 codesign --verify --deep --strict build/UniversalData/Build/Products/Release/Sift.app
-hdiutil verify dist/Sift-0.1.2-beta.dmg
+hdiutil verify dist/Sift-0.1.3-beta.dmg
 ```
 
 The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized.
@@ -65,6 +65,12 @@ SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs
 ```
 
 No notarization is claimed. The website was deployed separately on 2026-11-30 with the 0.1.2 assets.
+
+## Public beta release (2026-11-30) — 0.1.3
+
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta
+
+The 0.1.3 beta adds large/small/all-file scopes, file-type/size/age/name filters and a per-type storage breakdown. It includes the duplicate-scan memory fix and self-update check. DMG SHA-256: `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. It remains ad-hoc signed and unnotarized.
 
 ## Public beta release (2026-11-30) — 0.1.2 hotfix
 
