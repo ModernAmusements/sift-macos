@@ -35,7 +35,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - Verified Release app installed at `/Applications/Sift.app` as 0.1.5 (build 6).
 - Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.5-beta.dmg` passes `hdiutil verify`; SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
-- `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.4 landing assets were committed (`e21f2b1`) and deployed on 2026-11-30; production worker version `2401123f-5db2-4609-adb0-8b0809a9354a`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
+- `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.5 landing assets were committed (`8b09f3e`) and deployed on 2026-11-30; production worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
 
 ## Public repository
 
@@ -48,11 +48,13 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - **Public beta 0.1.2 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta is the duplicate-scan memory-bound hotfix. DMG SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed at `/Applications/Sift.app` as 0.1.2 (build 3). Still ad-hoc signed, not notarized.
 - **Public beta 0.1.3 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta adds the file filters. DMG SHA-256 `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.3 (build 4). Still ad-hoc signed, not notarized.
 - **Public beta 0.1.4 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.4-beta adds the top-level folder breakdown. DMG SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.4 (build 5). Still ad-hoc signed, not notarized.
+- **Public beta 0.1.5 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.5-beta adds one-folder cleanup scans, filtered select-all, a persistent selection/action bar and animated scan progress. DMG SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.5 (build 6). Website commit `8b09f3e` deployed as worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`. Still ad-hoc signed, not notarized; UI tests not executed because macOS automation mode timed out.
 
 ## Latest session — 2026-11-30
 
 - Added one-folder cleanup scans, filtered select-all across the scan screens, a persistent selection/action bar, typed scan progress with an animated Reduce-Motion-aware banner, responsive scan/filter layouts and navigation-persistent scan models (0.1.5).
 - 34 unit tests pass; Debug, Release and universal Release builds succeeded. UI tests could not run because the runner timed out enabling macOS automation mode.
+- Published `v0.1.5-beta` with the universal DMG/checksum, installed 0.1.5 locally and deployed the updated website; GitHub and website downloads were byte-identical with SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Added the manual Sift self-update check (0.1.1).
 - Fixed a 21.66 GB exact-duplicate scan crash by capping candidates at 50,000 and skipping symlinked directories (0.1.2).
 - Added large/small/all-file scopes, file-type/size/age/name filters and per-type totals (0.1.3).

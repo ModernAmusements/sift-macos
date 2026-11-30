@@ -33,3 +33,4 @@
 - On the 0.1.5 pass the UI runner failed before bootstrap in every attempt (`Timed out while enabling automation mode`), including after quitting a manually launched Sift and relaunching. A pending/misconfigured macOS accessibility automation grant is the likely host cause; it is not evidence that the new UI tests fail.
 - A typed callback from an actor (`@Sendable` phase/processed updates) is a clean way to drive SwiftUI scan banners without moving traversal to the main actor. Keep the callbacks throttled and ignore stale updates with a scan UUID.
 - Folder-scoped cleanup must reject system roots before enumeration; `FileSafety.canTrash` alone is not enough because scanning and trashing are different boundaries.
+- The 0.1.5 website deploy uploaded 173 changed assets and produced worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`; local and production `verify-sift.mjs` passed, and both GitHub and website DMG downloads matched the local artifact byte-for-byte.

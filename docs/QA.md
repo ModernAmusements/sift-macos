@@ -138,6 +138,8 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Debug and Release builds succeeded. Universal Release **0.1.5 (build 6)**, `x86_64 arm64`, ad-hoc signature verified.
 - `hdiutil verify` passed for `dist/Sift-0.1.5-beta.dmg`; SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
 - Installed `/Applications/Sift.app` is **0.1.5 (build 6)** and stayed running after launch. The previous 0.1.4 app was moved to `~/.Trash/`.
+- `gh release view v0.1.5-beta` confirms a public prerelease with the DMG and checksum; GitHub reports `sha256:53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.
+- Independent public GitHub and website downloads were byte-identical with `dist/Sift-0.1.5-beta.dmg`; `hdiutil verify` passed on both. The website commit `8b09f3e` deployed as worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`, and production QA passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 - **UI tests not executed:** the runner failed before bootstrap with `Timed out while enabling automation mode` on repeated attempts. The five committed UI tests, including the new `testCleanupShowsScanScopeControl`, remain unverified in this session.
 - Not exercised: choosing a real folder through `NSOpenPanel`, trashing a large real selection, and UI automation.
 

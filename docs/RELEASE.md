@@ -25,7 +25,7 @@ The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed
 
 ## Website assets
 
-The live landing page uses the 0.1.5 assets (update pending in this session). Production verification must cover both languages, downloads, checksum, sitemap, homepage section and burger link.
+The live landing page uses the 0.1.5 assets and was deployed on 2026-11-30 (worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 
 - `/downloads/Sift-0.1.5-beta.dmg`
 - `/downloads/Sift-0.1.5-beta.dmg.sha256`
@@ -65,6 +65,12 @@ SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs
 ```
 
 No notarization is claimed. The website was deployed separately on 2026-11-30 with the 0.1.2 assets.
+
+## Public beta release (2026-11-30) — 0.1.5
+
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.5-beta
+
+The 0.1.5 beta adds one-folder cleanup scans, filtered select-all, a persistent selection/action bar, typed scan progress with an animated banner and navigation-persistent scan models. DMG SHA-256: `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.5 (build 6). It remains ad-hoc signed and unnotarized. UI tests could not run because the local runner timed out enabling automation mode.
 
 ## Public beta release (2026-11-30) — 0.1.4
 
