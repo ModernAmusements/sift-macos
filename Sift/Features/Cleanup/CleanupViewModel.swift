@@ -64,7 +64,7 @@ final class CleanupViewModel: ObservableObject {
         panel.directoryURL = folderURL ?? FileManager.default.homeDirectoryForCurrentUser
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard FileSafety.canScanFolder(url) else {
-            errorMessage = "Systemordner werden aus Sicherheitsgründen nicht durchsucht. Wähle einen Benutzer- oder Projektordner."
+            errorMessage = FileSafety.scanFolderErrorMessage(for: url)
             return
         }
         errorMessage = nil

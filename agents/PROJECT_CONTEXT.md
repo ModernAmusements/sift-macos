@@ -1,6 +1,6 @@
 # Sift macOS — project context
 
-**Status:** 0.1.5 (build 6), native implementation with verified Xcode Debug/Release and universal Release builds, **34 unit tests + 5 UI tests passing**. `./scripts/verify.sh` is green on 2026-11-30 (39 tests); the UI runner initially timed out enabling macOS automation mode and passed after the host recovered. Normal launch verified. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** Public 0.1.5 (build 6); local **0.1.6 (build 7) folder-scan hotfix installed at `/Applications/Sift.app` and not published**. Native implementation with verified Xcode Debug/Release and universal Release builds, **34 unit tests + 5 UI tests passing**. `./scripts/verify.sh` is green on 2026-11-30 (39 tests); the UI runner initially timed out enabling macOS automation mode and passed after the host recovered. Normal launch verified. Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
@@ -52,6 +52,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Latest session — 2026-11-30
 
+- Fixed the folder-scan rejection: `/Applications`, `/Library/Caches`, `/Library/Logs` and `/Library/Application Support/CrashReporter` are now allowed for read-only scans, while `/Library`, `/System`, `/usr`, `/bin`, `/sbin`, `/private`, `/dev`, `/cores` and the volume root remain blocked. The alert now names the rejected path and suggests allowed locations. Local 0.1.6 (build 7) installed; not published.
 - Added one-folder cleanup scans, filtered select-all across the scan screens, a persistent selection/action bar, typed scan progress with an animated Reduce-Motion-aware banner, responsive scan/filter layouts and navigation-persistent scan models (0.1.5).
 - `./scripts/verify.sh` green: 34 unit + 5 UI tests pass; Debug, Release and universal Release builds succeeded. The UI runner initially timed out enabling macOS automation mode, then all five passed after the host recovered.
 - Published `v0.1.5-beta` with the universal DMG/checksum, installed 0.1.5 locally and deployed the updated website; GitHub and website downloads were byte-identical with SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`.

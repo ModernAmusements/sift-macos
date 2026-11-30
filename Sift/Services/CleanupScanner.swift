@@ -247,7 +247,7 @@ actor CleanupScanner {
         var errorDescription: String? {
             switch self {
             case .noFolderSelected: "Wähle zuerst einen Ordner aus."
-            case .unsupportedFolder: "Systemordner werden aus Sicherheitsgründen nicht durchsucht."
+            case .unsupportedFolder: "Dieser Ordner ist ein geschützter Systembereich. Wähle einen Benutzerordner, /Applications, /Library/Caches oder /Library/Logs."
             }
         }
     }

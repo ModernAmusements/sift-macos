@@ -101,6 +101,13 @@
 - `DuplicatesViewModel`, `LargeFilesViewModel` and `DocumentVersionsViewModel` moved into `AppModel`, so scans and selections survive sidebar navigation.
 - Version 0.1.5, build 6.
 
+## 2026-11-30 — Folder-scan guard relaxed (0.1.6 local hotfix)
+
+- The initial 0.1.5 folder guard rejected the whole of `/Applications` and `/Library`, including the cache/log folders a Mac cleaner user is likely to choose. The owner reported the resulting “Systemordner” alert.
+- Read-only scans are now allowed in `/Applications`, `/Library/Caches`, `/Library/Logs` and `/Library/Application Support/CrashReporter`. `/`, `/System`, `/Library` itself, `/usr`, `/bin`, `/sbin`, `/private`, `/dev` and `/cores` remain blocked. `FileSafety.canTrash` remains the mutation boundary.
+- The rejection alert includes the selected path and names allowed locations instead of a generic message.
+- Version 0.1.6, build 7. Installed locally; not published until the owner confirms the folder flow.
+
 ## 2026-11-30 — 0.1.5 beta release
 
 - The owner approved a full deploy after the folder-scan/bulk-selection pass.

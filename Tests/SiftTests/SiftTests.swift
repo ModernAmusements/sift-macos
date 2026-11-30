@@ -151,7 +151,9 @@ final class SiftTests: XCTestCase {
     func testFileSafetyAllowsUserFoldersButBlocksSystemRoots() throws {
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/")))
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/System")))
-        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/Applications")))
+        XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Applications")))
+        XCTAssertTrue(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library/Caches")))
+        XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/Library")))
         XCTAssertFalse(FileSafety.canScanFolder(URL(fileURLWithPath: "/usr/local")))
 
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftScan-\(UUID().uuidString)")

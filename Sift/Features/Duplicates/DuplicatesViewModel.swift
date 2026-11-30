@@ -48,7 +48,7 @@ final class DuplicatesViewModel: ObservableObject {
         panel.directoryURL = rootURL ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard FileSafety.canScanFolder(url) else {
-            errorMessage = "Systemordner werden aus Sicherheitsgründen nicht durchsucht. Wähle einen Benutzer- oder Projektordner."
+            errorMessage = FileSafety.scanFolderErrorMessage(for: url)
             return
         }
         rootURL = url

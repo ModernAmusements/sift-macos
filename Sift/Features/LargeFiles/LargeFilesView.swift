@@ -111,7 +111,7 @@ final class LargeFilesViewModel: ObservableObject {
         panel.directoryURL = rootURL ?? FileManager.default.homeDirectoryForCurrentUser
         guard panel.runModal() == .OK, let url = panel.url else { return }
         guard FileSafety.canScanFolder(url) else {
-            message = "Systemordner werden aus Sicherheitsgründen nicht durchsucht. Wähle einen Benutzer- oder Projektordner."
+            message = FileSafety.scanFolderErrorMessage(for: url)
             return
         }
         rootURL = url

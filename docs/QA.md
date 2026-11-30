@@ -128,6 +128,15 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
 
+## 2026-11-30 — folder-scan guard fix (local 0.1.6)
+
+- Owner report: choosing a folder produced “Systemordner werden aus Sicherheitsgründen nicht durchsucht.”
+- Cause: `FileSafety.canScanFolder` blocked all of `/Applications` and `/Library`, including `/Library/Caches` and `/Library/Logs`, which are legitimate read-only scan targets.
+- Fix: allow `/Applications`, `/Library/Caches`, `/Library/Logs` and `/Library/Application Support/CrashReporter`; keep `/`, `/System`, `/Library` itself, `/usr`, `/bin`, `/sbin`, `/private`, `/dev` and `/cores` blocked. The alert now includes the rejected path and allowed examples.
+- Unit tests updated and green: **34 tests, 0 failures**. Full `./scripts/verify.sh` later re-ran green with **34 unit + 5 UI tests**.
+- Universal Release **0.1.6 (build 7)**, ad-hoc signed, installed at `/Applications/Sift.app` and launched. Not published.
+- Not exercised: clicking through `NSOpenPanel` in a live session and confirming a `/Library/Caches` scan on real data.
+
 ## 2026-11-30 — folder scan, bulk selection and scan feedback (0.1.5)
 
 - **Speicher bereinigen** now has a segmented scan area: safe standard locations or one user-selected folder. The folder scan finds `Caches` containers, `.log/.ips/.crash/.diag` files, `.download/.crdownload/.part` older than 24 hours and unmounted `.dmg` older than 30 days. `FileSafety.canScanFolder` refuses `/`, `/System`, `/Library`, `/Applications`, `/usr`, `/bin`, `/sbin`, `/private`, `/dev` and `/cores`.

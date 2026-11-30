@@ -100,10 +100,30 @@ enum FileSafety {
     static func canScanFolder(_ url: URL) -> Bool {
         let path = url.standardizedFileURL.resolvingSymlinksInPath().path
         guard path.hasPrefix("/"), path != "/" else { return false }
-        let blockedRoots = ["/System", "/Library", "/Applications", "/usr", "/bin", "/sbin", "/private", "/dev", "/cores"]
+
+        // /Applications is read-only during a scan and is useful for finding
+        // leftover installers. Specific system caches/log folders are allowed
+        // too; the rest of /Library stays protected.
+        if path == "/Applications" || path.hasPrefix("/Applications/") {
+            return true
+        }
+        let allowedLibraryFolders = [
+            "/Library/Caches",
+            "/Library/Logs",
+            "/Library/Application Support/CrashReporter"
+        ]
+        if allowedLibraryFolders.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
+            return true
+        }
+
+        let blockedRoots = ["/System", "/Library", "/usr", "/bin", "/sbin", "/private", "/dev", "/cores"]
         return !blockedRoots.contains { blocked in
             path == blocked || path.hasPrefix(blocked + "/")
         }
+    }
+
+    static func scanFolderErrorMessage(for url: URL) -> String {
+        "Der Ordner „\(url.path)“ ist ein geschützter Systembereich. Wähle einen Ordner in deinem Benutzerordner, in /Applications, /Library/Caches oder /Library/Logs."
     }
 }
 
