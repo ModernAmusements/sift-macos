@@ -31,7 +31,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Local Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown.
+- Verified Release app installed at `/Applications/Sift.app` as 0.1.4 (build 5) with folder breakdown.
 - Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.4-beta.dmg` passes `hdiutil verify`; SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` succeeded; `node scripts/verify-sift.mjs` passed local and production responsive/SEO/download checks. The 0.1.4 landing assets were committed (`e21f2b1`) and deployed on 2026-11-30; production worker version `2401123f-5db2-4609-adb0-8b0809a9354a`. See `docs/INSTALL.md` and `docs/RELEASE.md`.
@@ -48,6 +48,15 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - **Public beta 0.1.3 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.3-beta adds the file filters. DMG SHA-256 `bc2670ca1b2a27dfeddeda2b3366896496d9f3b93254c705f7604998818ed0fa`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.3 (build 4). Still ad-hoc signed, not notarized.
 - **Public beta 0.1.4 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.4-beta adds the top-level folder breakdown. DMG SHA-256 `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.4 (build 5). Still ad-hoc signed, not notarized.
 
+## Latest session — 2026-11-30
+
+- Added the manual Sift self-update check (0.1.1).
+- Fixed a 21.66 GB exact-duplicate scan crash by capping candidates at 50,000 and skipping symlinked directories (0.1.2).
+- Added large/small/all-file scopes, file-type/size/age/name filters and per-type totals (0.1.3).
+- Added the top-level folder breakdown with click-to-filter and folder-scoped type totals (0.1.4).
+- Published 0.1.1–0.1.4 as ad-hoc, unnotarized GitHub prereleases, installed 0.1.4 and deployed the website. Public GitHub and website downloads were verified byte-identical.
+- 34 tests pass (30 unit + 4 UI). Dev ports 3000/3100/3199 are free and no Next/Wrangler processes remain.
+
 ## Build
 
 ```bash
@@ -60,4 +69,4 @@ The shared default is ad-hoc “Sign to Run Locally” so Xcode Run and the macO
 
 ## Next
 
-- 0.1.4 (build 5) with the top-level folder breakdown is released and installed. No further feature is approved.
+- No feature is approved. Candidate next steps: folder drill-down, scan report export (CSV/JSON) or Quick Look preview.
