@@ -1,6 +1,6 @@
 # Sift macOS — project context
 
-**Status:** 0.1.1 (build 2), native implementation with verified Xcode Debug/Release builds, **23 unit tests + 3 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (26 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.2 (build 3), native implementation with verified Xcode Debug/Release builds, **25 unit tests + 3 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (28 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
@@ -30,8 +30,8 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 
 ## Distribution / website
 
-- Verified Release app installed at `/Applications/Sift.app` on the owner's Mac (0.1.1, build 2).
-- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.1-beta.dmg` passes `hdiutil verify`; SHA-256 `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`.
+- Verified Release app installed at `/Applications/Sift.app` on the owner's Mac (0.1.2, build 3).
+- Universal Release (`x86_64 arm64`) built and signature-verified. `dist/Sift-0.1.2-beta.dmg` passes `hdiutil verify`; SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`.
 - Beta is ad-hoc signed, not notarized. Website copy states this explicitly.
 - `MA_WEBSITE` contains a bilingual `/[lang]/sift` Next.js landing page, download/checksum assets, 1200×630 OG image, metadata/JSON-LD/sitemap entries, homepage `SiftHomeSection`, and a burger-menu-only Sift link. `npm run build` generated 352 pages successfully; `node scripts/verify-sift.mjs` passed responsive/SEO/download checks and screenshots were reviewed. No website deployment has been performed. See `docs/INSTALL.md` and `docs/RELEASE.md`.
 
@@ -43,6 +43,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - `MA_WEBSITE` changes were not included in this repository and were not deployed.
 - **Public beta release published 2026-11-29:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.0-beta is a prerelease with the universal DMG and `.sha256`. The owner explicitly chose an unnotarized public beta after confirming Personal Team/local development. Release copy states **ad-hoc signed, not notarized** and recommends disposable test folders. Public `curl -fL` download matched the local artifact byte-for-byte; SHA-256 `d9a9dcd8f664c69b8f56b534905983ac2636b599018a699d508049843374aa7c`. No notarization or paid Developer ID is claimed. A future notarized release still requires Developer ID Application + notarytool credentials.
 - **Public beta 0.1.1 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta adds the manual Sift self-update check. DMG SHA-256 `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`. Public `curl -fL` download matched the local artifact byte-for-byte; the universal Release app is installed at `/Applications/Sift.app` as 0.1.1 (build 2). Still ad-hoc signed, not notarized; the website still links the 0.1.0 assets until updated separately.
+- **Public beta 0.1.2 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta is the duplicate-scan memory-bound hotfix. DMG SHA-256 `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. Still ad-hoc signed, not notarized.
 
 ## Build
 

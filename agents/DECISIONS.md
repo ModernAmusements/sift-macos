@@ -66,3 +66,9 @@
 - Exact duplicate scans now stop at 50,000 candidate files and set `wasTruncated`; the Duplicates view explains the limit instead of showing the Vision-only truncation copy.
 - File enumeration now calls `skipDescendants()` for symlinked directories in both scan and allocated-size traversal. A fixture test proves a linked directory’s file is visited once and the link itself is not scanned.
 - 25 unit tests and 3 UI tests pass after the fix.
+
+## 2026-11-30 — 0.1.2 beta hotfix
+
+- The owner chose a public 0.1.2 hotfix after the 0.1.1 duplicate-scan crash, rather than silently replacing the 0.1.1 asset.
+- Version 0.1.2, build 3, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
+- The website is being updated to the 0.1.2 DMG/checksum and deployed separately.

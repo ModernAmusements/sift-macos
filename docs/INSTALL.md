@@ -2,17 +2,17 @@
 
 ## Current beta
 
-**Public download:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta
+**Public download:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta
 
-- Version: **0.1.1 beta**
+- Version: **0.1.2 beta**
 - Requirements: **macOS 14 or newer**
 - Architectures: **Apple Silicon (arm64) and Intel (x86_64)** in one universal app
-- Package: `dist/Sift-0.1.1-beta.dmg`
-- SHA-256: `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`
+- Package: `dist/Sift-0.1.2-beta.dmg`
+- SHA-256: `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`
 
 ## Install
 
-1. Open `Sift-0.1.1-beta.dmg`.
+1. Open `Sift-0.1.2-beta.dmg`.
 2. Drag **Sift** onto the **Applications** shortcut.
 3. Eject the disk image.
 4. Open **Sift** from `/Applications`.
@@ -24,7 +24,7 @@ On the owner's development Mac, the verified Release app is also installed at `/
 From the folder containing the DMG:
 
 ```bash
-shasum -a 256 Sift-0.1.1-beta.dmg
+shasum -a 256 Sift-0.1.2-beta.dmg
 ```
 
 The output must exactly match the SHA-256 above. The checksum file beside the DMG contains the same value.
@@ -40,4 +40,4 @@ The landing page is implemented in `MA_WEBSITE` at:
 - German: `/de/sift`
 - English: `/en/sift`
 
-It links the DMG and checksum from `/downloads/` and is not live until the website is deployed. The website still serves the 0.1.0 assets until it is updated separately for 0.1.1.
+It links the DMG and checksum from `/downloads/` and is not live until the website is deployed. The website is updated to the 0.1.2 assets with this release.

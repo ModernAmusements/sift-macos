@@ -2,11 +2,11 @@
 
 **Dein Mac. Aufgeräumt.** A native, local-first Mac cleaner built with SwiftUI and the ModernAmusement Sift design language.
 
-**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.1 beta · **Price:** free, no subscription
+**Repository:** [github.com/ModernAmusements/sift-macos](https://github.com/ModernAmusements/sift-macos) · **Status:** 0.1.2 beta · **Price:** free, no subscription
 
-**Download:** [Sift 0.1.1 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.1-beta/Sift-0.1.1-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
+**Download:** [Sift 0.1.2 beta — GitHub Prerelease](https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta) · [Direct DMG](https://github.com/ModernAmusements/sift-macos/releases/download/v0.1.2-beta/Sift-0.1.2-beta.dmg) · Universal for Apple Silicon + Intel, macOS 14+
 
-**New in 0.1.1:** Sift can check its own public GitHub releases on demand. The check is manual, sends no app inventory, and opens the release page instead of installing anything.
+**New in 0.1.2:** fixes a memory-pressure crash during very large exact-duplicate scans by bounding the candidate set. Includes the 0.1.1 manual self-update check.
 
 ![Sift for macOS dashboard](docs/screenshots/dashboard-dark.png)
 

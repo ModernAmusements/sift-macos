@@ -1,4 +1,4 @@
-# Release notes — 0.1.1 beta
+# Release notes — 0.1.2 beta
 
 Public source: https://github.com/ModernAmusements/sift-macos
 
@@ -18,7 +18,7 @@ Verified with:
 lipo -info build/UniversalData/Build/Products/Release/Sift.app/Contents/MacOS/Sift
 # Architectures: x86_64 arm64
 codesign --verify --deep --strict build/UniversalData/Build/Products/Release/Sift.app
-hdiutil verify dist/Sift-0.1.1-beta.dmg
+hdiutil verify dist/Sift-0.1.2-beta.dmg
 ```
 
 The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized.
@@ -59,7 +59,13 @@ The QA script waits for the shared website preloader, checks desktop/mobile over
 
 No deployment or notarization has been claimed by creating the beta DMG.
 
-## Public beta release (2026-11-30)
+## Public beta release (2026-11-30) — 0.1.2 hotfix
+
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.2-beta
+
+The 0.1.2 beta fixes a 21.66 GB duplicate-scan memory blow-up by capping exact candidates at 50,000 and skipping symlinked directories. It includes the manual self-update check. DMG SHA-256: `c2dec4177f94cf50a02ea2fd8c8c54393e932ad3a10cb7cb0676e0109fa195a1`. It remains ad-hoc signed and unnotarized.
+
+## Public beta release (2026-11-30) — 0.1.1
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta
 
