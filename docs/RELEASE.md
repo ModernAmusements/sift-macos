@@ -1,4 +1,4 @@
-# Release notes — 0.1.0 beta
+# Release notes — 0.1.1 beta
 
 Public source: https://github.com/ModernAmusements/sift-macos
 
@@ -18,14 +18,14 @@ Verified with:
 lipo -info build/UniversalData/Build/Products/Release/Sift.app/Contents/MacOS/Sift
 # Architectures: x86_64 arm64
 codesign --verify --deep --strict build/UniversalData/Build/Products/Release/Sift.app
-hdiutil verify dist/Sift-0.1.0-beta.dmg
+hdiutil verify dist/Sift-0.1.1-beta.dmg
 ```
 
 The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed, not Developer ID signed or notarized.
 
 ## Website assets
 
-The landing page uses:
+The landing page uses the 0.1.0 assets below. `MA_WEBSITE` has not been updated or deployed for 0.1.1; update those paths before claiming a website download for the new beta.
 
 - `/downloads/Sift-0.1.0-beta.dmg`
 - `/downloads/Sift-0.1.0-beta.dmg.sha256`
@@ -58,6 +58,12 @@ node scripts/verify-sift.mjs
 The QA script waits for the shared website preloader, checks desktop/mobile overflow, homepage section, burger link, Canonical/hreflang/OG/Twitter/JSON-LD, sitemap, DMG/checksum and saves screenshots to `output/sift-qa/`.
 
 No deployment or notarization has been claimed by creating the beta DMG.
+
+## Public beta release (2026-11-30)
+
+**Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.1-beta
+
+The owner chose to install the new build and publish an unnotarized 0.1.1 prerelease so the manual self-update check has a newer release to find. The release includes the universal DMG and checksum, states that it is ad-hoc signed and not notarized, and recommends disposable test folders. DMG SHA-256: `b65406aeb898dbc842bac0c7e0a5acb5b0cc2374c01973c73024d6bd5bc18877`.
 
 ## Public beta release (2026-11-29)
 

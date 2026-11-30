@@ -53,3 +53,9 @@
 - The check uses `https://api.github.com/repos/ModernAmusements/sift-macos/releases?per_page=20`, not `/releases/latest`, because the current beta is a prerelease and `latest` excludes prereleases.
 - The request is unauthenticated, sends no inventory and uses the `Sift-macOS` user agent. It runs only after **Nach Sift-Updates suchen** and never auto-installs; **Release öffnen** hands off to the browser.
 - Version comparison ignores prerelease suffixes through `VersionComparator`, so installed 0.1.0 treats published `v0.1.0-beta` as current rather than newer.
+
+## 2026-11-30 — 0.1.1 beta release
+
+- The owner chose to install the new build and publish an unnotarized 0.1.1 prerelease so the self-update check has a real newer release to find.
+- Version 0.1.1, build 2, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
+- `MA_WEBSITE` was not updated or deployed for 0.1.1; the public site still serves the 0.1.0 download assets.
