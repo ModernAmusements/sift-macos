@@ -25,10 +25,10 @@ The DMG contains `Sift.app` and an `/Applications` shortcut. It is ad-hoc signed
 
 ## Website assets
 
-The live landing page uses the 0.1.3 assets and was deployed on 2026-11-30 (worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
+The live landing page uses the 0.1.4 assets and was deployed on 2026-11-30 (worker version `2401123f-5db2-4609-adb0-8b0809a9354a`). Production verification passed for both languages, downloads, checksum, sitemap, homepage section and burger link.
 
-- `/downloads/Sift-0.1.3-beta.dmg`
-- `/downloads/Sift-0.1.3-beta.dmg.sha256`
+- `/downloads/Sift-0.1.4-beta.dmg`
+- `/downloads/Sift-0.1.4-beta.dmg.sha256`
 - `/images/sift/dashboard-light.png`
 - `/images/sift/dashboard-dark.png`
 - `/images/sift/app-icon.png`
@@ -70,7 +70,7 @@ No notarization is claimed. The website was deployed separately on 2026-11-30 wi
 
 **Published:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.4-beta
 
-The 0.1.4 beta adds the top-level folder breakdown and click-to-filter in Groß & alt, on top of the 0.1.3 file filters. DMG SHA-256: `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`. It remains ad-hoc signed and unnotarized.
+The 0.1.4 beta adds the top-level folder breakdown and click-to-filter in Groß & alt, on top of the 0.1.3 file filters. DMG SHA-256: `c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`. Public GitHub and website downloads matched the local artifact byte-for-byte; the universal build is installed as 0.1.4 (build 5). It remains ad-hoc signed and unnotarized.
 
 ## Public beta release (2026-11-30) — 0.1.3
 

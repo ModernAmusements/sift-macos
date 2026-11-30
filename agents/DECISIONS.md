@@ -90,7 +90,7 @@
 
 - The owner approved publishing the folder-breakdown build.
 - Version 0.1.4, build 5, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
-- The website is updated to the 0.1.4 DMG/checksum and deployed separately.
+- The website was updated to the 0.1.4 DMG/checksum, committed as `e21f2b1`, and deployed on 2026-11-30 as worker version `2401123f-5db2-4609-adb0-8b0809a9354a`.
 
 ## 2026-11-30 — 0.1.3 beta release
 

@@ -127,3 +127,12 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Installed `/Applications/Sift.app` is **0.1.3 (build 4)**, universal, code-signature verified, and stayed running after launch.
 - Website commit `9614d98` deployed as worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
+
+## 0.1.4 beta release verification (2026-11-30)
+
+- `gh release view v0.1.4-beta` confirms a public prerelease with `Sift-0.1.4-beta.dmg` (5,574,326 bytes) and the checksum file. GitHub reports `sha256:c53ee8069ee243e0aa742373ed46750916edca6dc948fa303be97a5763aa795e`.
+- Independent public GitHub and website downloads were byte-identical with `dist/Sift-0.1.4-beta.dmg`; `hdiutil verify` passed on both.
+- Full `./scripts/verify.sh`: **34 tests (30 unit + 4 UI), 0 failures**, Debug and Release builds succeeded.
+- Installed `/Applications/Sift.app` is **0.1.4 (build 5)**, universal, code-signature verified, and stayed running after launch.
+- Website commit `e21f2b1` deployed as worker version `2401123f-5db2-4609-adb0-8b0809a9354a`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
+- Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.

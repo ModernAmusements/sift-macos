@@ -29,3 +29,4 @@
 - The 0.1.2 website deploy uploaded 175 changed assets and produced worker version `d4159edd-2ab3-4681-8346-c8233f4eb4d5`; production `SIFT_QA_BASE=https://modern-amusement.dev node scripts/verify-sift.mjs` passed.
 - `LargeFileScanner` is metadata-only and now supports small/all-file scopes; 100,000 matches is a safe memory bound for the filter list. File-type classification is extension-first, with `UTType` as a fallback.
 - The 0.1.3 website deploy produced worker version `e8a391b7-5e81-4d6e-862b-573c15fb5964`; production QA and the 0.1.3 DMG download matched the local artifact byte-for-byte.
+- The 0.1.4 website deploy produced worker version `2401123f-5db2-4609-adb0-8b0809a9354a`; production QA and the 0.1.4 DMG download matched the local artifact byte-for-byte.
