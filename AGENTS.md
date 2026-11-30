@@ -13,7 +13,7 @@
 2. **No fake malware claims.** Local heuristics and Gatekeeper results produce review findings, not proof of infection. Do not call a file malware without a verifiable signature/detection source.
 3. **Trash before delete.** Ordinary cleanup moves user-selected items to Trash after a count/size confirmation. Document-version removal and `tmutil` are explicit exceptions, explained before execution.
 4. **Protect the system.** Never recursively follow symlinks, modify Apple apps, remove signed app language resources, disable SIP/Gatekeeper/XProtect, or pass unchecked strings through a shell. Root/system paths are blocked by `FileSafety`.
-5. **No silent networking.** All scans are local. The only network flow is a user-triggered App Store update lookup to `https://itunes.apple.com/lookup`; no token, analytics, ads or accounts.
+5. **No silent networking.** All scans are local. The only network flows are user-triggered update checks: the App Store lookup to `https://itunes.apple.com/lookup` and Sift's own public GitHub release check to `https://api.github.com/repos/ModernAmusements/sift-macos/releases`; no token, analytics, ads or accounts.
 6. **No dark patterns.** Nothing destructive is preselected. The user chooses duplicates, files, apps and security findings. No fake urgency or guaranteed savings.
 7. **Apple-minimal UI.** See `docs/DESIGN.md`: black/white, one orange `#FF6600`, Neo Grotesque-P5M5, native controls, Liquid Glass on macOS 26 with flat fallback.
 8. **Accessibility is done.** VoiceOver labels, keyboard navigation, visible focus, Reduce Motion and scalable type.

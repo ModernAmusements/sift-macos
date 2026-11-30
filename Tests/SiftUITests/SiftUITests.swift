@@ -18,6 +18,18 @@ final class SiftUITests: XCTestCase {
     }
 
     @MainActor
+    func testUpdatesShowsSiftUpdateCard() {
+        let app = XCUIApplication()
+        app.launch()
+
+        let updates = app.descendants(matching: .any)["sidebar-updates"].firstMatch
+        XCTAssertTrue(updates.waitForExistence(timeout: 10))
+        updates.click()
+        XCTAssertTrue(app.staticTexts["Sift-Update"].firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Nach Sift-Updates suchen"].firstMatch.exists)
+    }
+
+    @MainActor
     func testCleanupStartsWithNoDestructiveSelection() {
         let app = XCUIApplication()
         app.launch()

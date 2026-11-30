@@ -26,7 +26,16 @@ No app source changed. `./scripts/verify.sh` was run to re-check the baseline:
 - [x] UI smoke tests — **2 tests, 0 failures** on a rerun; two earlier attempts failed before execution with “Timed out while enabling automation mode” (host-state cause not diagnosed)
 - [x] Release build — **BUILD SUCCEEDED**
 
-Final `./scripts/verify.sh` on 2026-11-30 passed: **18 tests (16 unit + 2 UI), 0 failures**, Debug and Release builds succeeded.
+Final `./scripts/verify.sh` for the harness integration passed: **18 tests (16 unit + 2 UI), 0 failures**, Debug and Release builds succeeded.
+
+## 2026-11-30 — manual Sift self-update check
+
+- Public endpoint check: `curl` against `https://api.github.com/repos/ModernAmusements/sift-macos/releases?per_page=20` returned one published release, `v0.1.0-beta` (`prerelease: true`, `draft: false`).
+- Unit tests (injected loader, no network) cover newest-release selection, draft exclusion, tag normalization, an available update, the current beta as up to date, and HTTP 403.
+- UI test `testUpdatesShowsSiftUpdateCard` verifies the card and button on **Programm-Updates**.
+- Live check: a one-off UI test clicked **Nach Sift-Updates suchen** and observed **Sift 0.1.0 ist aktuell.** against the live GitHub endpoint. The temporary live test was removed; the committed suite stays offline.
+- Full `./scripts/verify.sh` after implementation: **26 tests (23 unit + 3 UI), 0 failures**, Debug and Release builds succeeded.
+- Not exercised: opening a newer release page from the card, because no newer version is published yet.
 
 ## Issues found and fixed
 

@@ -4,9 +4,23 @@
 
 Cleanup, duplicate hashing, Vision analysis, file metadata, memory inspection, launch-item inspection, protection findings and Time Machine listing run on the Mac. Sift has no account, analytics, advertising, crash SDK, remote configuration or telemetry.
 
-## One manual network flow
+## Two manual network flows
 
-Only **Programm-Updates → Updates prüfen** uses networking. For installed apps containing an App Store receipt, Sift sends each bundle identifier to Apple's public HTTPS endpoint:
+Networking happens only after an explicit button press in **Programm-Updates**.
+
+### Sift self-update
+
+**Sift-Update → Nach Sift-Updates suchen** requests the public GitHub release list:
+
+```
+https://api.github.com/repos/ModernAmusements/sift-macos/releases?per_page=20
+```
+
+This is an unauthenticated GET. Sift sends no app inventory, filenames, document contents, photo contents, scan reports or account data. GitHub receives normal HTTPS connection metadata (including IP address) and the `Sift-macOS` user agent. Sift compares the returned release tag with its installed version locally and opens the release page only when the owner presses **Release öffnen**.
+
+### App Store app updates
+
+**Programm-Updates → Updates prüfen** compares installed apps that contain an App Store receipt with Apple's public catalogue. Sift sends each bundle identifier to:
 
 ```
 https://itunes.apple.com/lookup?bundleId=…&country=de&entity=macSoftware
@@ -14,7 +28,7 @@ https://itunes.apple.com/lookup?bundleId=…&country=de&entity=macSoftware
 
 At most 50 App Store apps are checked per run. Apple receives normal HTTPS connection metadata (including IP address) and the queried bundle IDs. No API token is required. Sift does not send filenames, document contents, photo contents or scan reports. Other installed apps are not queried.
 
-No network connection occurs at launch or during cleanup/protection scans.
+No network connection occurs at launch, automatically, or during cleanup/protection scans.
 
 ## File access and mutation
 

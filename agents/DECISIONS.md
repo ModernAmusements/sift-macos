@@ -19,7 +19,7 @@
 
 ## 2026-11-29 — Privacy and updates
 
-- Everything is local except a manually triggered App Store version lookup. Bundle IDs go to `itunes.apple.com`; no credentials are needed or stored.
+- Everything is local except manually triggered update checks. App Store bundle IDs go to `itunes.apple.com`; no credentials are needed or stored. The manual Sift GitHub release check was added on 2026-11-30.
 - Sift does not auto-install updates and does not claim to update non-App-Store software.
 
 ## 2026-11-29 — Brand
@@ -46,3 +46,10 @@
 - `agents/improvements.md` is the canonical operating procedure for non-trivial changes; `AGENTS.md`, `opencode.json` and every `.opencode/agents/*.md` reference it.
 - The definition of done stays strict: `./scripts/verify.sh` covers XcodeGen generation, Debug, unit/UI tests and Release before completion.
 - Architecture wording was corrected: `ProcessRunner` is the shared command wrapper, while `CleanupScanner` runs `hdiutil info -plist` directly to keep plist stdout separate from stderr.
+
+## 2026-11-30 — Manual Sift self-update check
+
+- The owner explicitly approved a second user-triggered network flow: Sift reads the public GitHub release list to compare its installed version.
+- The check uses `https://api.github.com/repos/ModernAmusements/sift-macos/releases?per_page=20`, not `/releases/latest`, because the current beta is a prerelease and `latest` excludes prereleases.
+- The request is unauthenticated, sends no inventory and uses the `Sift-macOS` user agent. It runs only after **Nach Sift-Updates suchen** and never auto-installs; **Release öffnen** hands off to the browser.
+- Version comparison ignores prerelease suffixes through `VersionComparator`, so installed 0.1.0 treats published `v0.1.0-beta` as current rather than newer.

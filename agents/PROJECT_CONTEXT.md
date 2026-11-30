@@ -1,10 +1,10 @@
 # Sift macOS — project context
 
-**Status:** 0.1.0 (build 1), native implementation with verified Xcode Debug/Release builds, **16 unit tests + 2 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (16 unit + 2 UI tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
+**Status:** 0.1.0 (build 1), native implementation with verified Xcode Debug/Release builds, **23 unit tests + 3 UI tests passing**, normal launch and reviewed light/dark dashboard screenshots. `./scripts/verify.sh` is green on 2026-11-30 (26 tests). Destructive/admin/network flows not listed as exercised in `docs/QA.md` remain unverified; do not infer production or notarization readiness.
 
 ## Product
 
-Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files, document versions, app uninstall, App Store update checks, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
+Sift is a German-language, local-first macOS cleaner based visually on the owner's Sift iPhone app. It provides a storage dashboard, user cleanup, exact/similar duplicates, large/old files, document versions, app uninstall, App Store update checks, a manual Sift self-update check, real process memory and normal app termination, user LaunchAgents, native maintenance, local protection findings, Time Machine snapshots, folder visibility, Finder/Dock customization and privacy settings.
 
 ## Architecture
 
@@ -15,7 +15,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
 - `ProcessRunner` is the shared wrapper for ordinary commands and admin authorization; `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
-- `AppUpdateService` is the sole URLSession user and runs only after a button press.
+- `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.
 
 ## Current constraints / honest limits
 
@@ -23,6 +23,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - No Moonlock engine or cloud malware signatures. Findings are heuristic/Gatekeeper review hints only.
 - Background/adware monitoring works only while Sift runs; there is no launch daemon.
 - App updates support App Store receipts only and open Apple's store page; other update mechanisms are not checked.
+- Sift's self-update check reads only the public GitHub release list, compares versions locally and opens the release page. It never downloads or installs an update automatically.
 - Deleting document versions is irreversible and clearly labelled. Time Machine changes require admin authorization.
 - DMG candidates are older than 30 days and excluded when `hdiutil` reports them mounted; “unused” remains a user decision.
 - Caches of currently running apps are excluded. Other apps may recreate cleaned caches.

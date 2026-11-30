@@ -6,7 +6,7 @@
 - Destructive action without explicit selection, visible item count/size and confirmation.
 - Root/home/standard-folder deletion, symlink traversal or unchecked shell interpolation.
 - Fake RAM boost, fake malware detection, guaranteed speed gain or unmeasured reclaimed space.
-- Network traffic outside the manual App Store update lookup, or a hard-coded credential.
+- Network traffic outside the two manual update checks (Sift GitHub releases, App Store lookup), or a hard-coded credential.
 - Preselected duplicates or destructive cleanup items.
 - Disabling Gatekeeper, XProtect, SIP or macOS signing protections.
 
@@ -23,7 +23,7 @@
 ## Minor
 
 - Palette/type/spacing differs from `docs/DESIGN.md`; decorative gradients, shadows or emoji.
-- A second network destination or update behavior not reflected in privacy docs.
+- A network destination or update behavior not reflected in privacy docs.
 - Dead code, commented experiments, vague German copy, magic thresholds without rationale.
 
 ## Review protocol

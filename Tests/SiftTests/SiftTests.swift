@@ -32,6 +32,83 @@ final class SiftTests: XCTestCase {
         XCTAssertTrue(VersionComparator.isNewer("1.10.0", than: "1.9.9"))
     }
 
+    func testVersionComparisonIgnoresPrereleaseSuffix() {
+        XCTAssertTrue(VersionComparator.isNewer("0.1.1-beta", than: "0.1.0"))
+        XCTAssertFalse(VersionComparator.isNewer("0.1.0-beta", than: "0.1.0"))
+    }
+
+    func testSiftReleaseParserSelectsNewestPublishedRelease() throws {
+        let json = "[\(releaseJSON("v0.1.0-beta")), \(releaseJSON("v0.10.0-beta")), \(releaseJSON("v9.9.9", draft: true))]"
+        let release = try XCTUnwrap(SiftReleaseParser.latest(from: Data(json.utf8)))
+        XCTAssertEqual(release.version, "0.10.0-beta")
+        XCTAssertEqual(release.tag, "v0.10.0-beta")
+        XCTAssertTrue(release.isPrerelease)
+        XCTAssertEqual(release.pageURL.absoluteString, "https://github.com/ModernAmusements/sift-macos/releases/tag/v0.10.0-beta")
+    }
+
+    func testSiftReleaseParserReturnsNilForOnlyDrafts() throws {
+        let json = "[\(releaseJSON("v0.2.0", draft: true))]"
+        XCTAssertNil(try SiftReleaseParser.latest(from: Data(json.utf8)))
+    }
+
+    func testSiftReleaseParserNormalizesTagPrefix() {
+        XCTAssertEqual(SiftReleaseParser.normalizedVersion(from: "v0.1.0-beta"), "0.1.0-beta")
+        XCTAssertEqual(SiftReleaseParser.normalizedVersion(from: "custom-0.2.0"), "0.2.0")
+    }
+
+    func testSiftUpdateServiceReportsAvailableRelease() async throws {
+        let json = "[\(releaseJSON("v0.1.1-beta"))]"
+        let service = SiftUpdateService { request in
+            guard let url = request.url,
+                  let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else {
+                throw URLError(.badURL)
+            }
+            return (Data(json.utf8), response)
+        }
+
+        let result = try await service.check(currentVersion: "0.1.0")
+        guard case .available(let current, let release) = result else {
+            return XCTFail("Expected an available update")
+        }
+        XCTAssertEqual(current, "0.1.0")
+        XCTAssertEqual(release.version, "0.1.1-beta")
+    }
+
+    func testSiftUpdateServiceReportsUpToDateForCurrentBeta() async throws {
+        let json = "[\(releaseJSON("v0.1.0-beta"))]"
+        let service = SiftUpdateService { request in
+            guard let url = request.url,
+                  let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil) else {
+                throw URLError(.badURL)
+            }
+            return (Data(json.utf8), response)
+        }
+
+        let result = try await service.check(currentVersion: "0.1.0")
+        guard case .upToDate(let current, let latest) = result else {
+            return XCTFail("Expected the current version to be up to date")
+        }
+        XCTAssertEqual(current, "0.1.0")
+        XCTAssertEqual(latest, "0.1.0-beta")
+    }
+
+    func testSiftUpdateServiceReportsHTTPFailure() async {
+        let service = SiftUpdateService { request in
+            guard let url = request.url,
+                  let response = HTTPURLResponse(url: url, statusCode: 403, httpVersion: nil, headerFields: nil) else {
+                throw URLError(.badURL)
+            }
+            return (Data(), response)
+        }
+
+        do {
+            _ = try await service.check(currentVersion: "0.1.0")
+            XCTFail("Expected an HTTP failure")
+        } catch {
+            XCTAssertEqual(error as? SiftUpdateError, .httpStatus(403))
+        }
+    }
+
     func testLoginDisabledParserReadsEnabledAndDisabled() {
         let output = """
         \"com.example.disabled\" => disabled
@@ -130,5 +207,23 @@ final class SiftTests: XCTestCase {
         let report = CleanupReport(items: items, scannedAt: Date())
         let tips = CleanupTips.make(storage: nil, cleanup: report, protectionCount: 0)
         XCTAssertTrue(tips.contains { $0.id == "largest" && $0.title.contains("DMG") })
+    }
+
+    private func releaseJSON(
+        _ tag: String,
+        prerelease: Bool = true,
+        draft: Bool = false,
+        publishedAt: String = "2026-11-29T07:51:58Z"
+    ) -> String {
+        """
+        {
+          "tag_name": "\(tag)",
+          "name": "Sift \(tag)",
+          "html_url": "https://github.com/ModernAmusements/sift-macos/releases/tag/\(tag)",
+          "published_at": "\(publishedAt)",
+          "prerelease": \(prerelease),
+          "draft": \(draft)
+        }
+        """
     }
 }

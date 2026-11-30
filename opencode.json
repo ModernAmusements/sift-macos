@@ -21,7 +21,7 @@
     },
     "mac-engine-ag": {
       "description": "macOS systems specialist for file scanning, CryptoKit, Vision, FileManager trash, NSFileVersion, launchctl, process memory, tmutil and bounded asynchronous work.",
-      "prompt": "Read docs/ARCHITECTURE.md, docs/PRIVACY.md and agents/CODE_REVIEW_RULES.md first. Prefer Apple frameworks. Scans must be cancellable and memory-bounded. Protect system paths, never build shell commands from unchecked input, never delete directly when Trash is available. Do not label heuristic findings as proven malware. Network access is limited to a manual App Store update check. Follow agents/improvements.md as the shared working method.",
+      "prompt": "Read docs/ARCHITECTURE.md, docs/PRIVACY.md and agents/CODE_REVIEW_RULES.md first. Prefer Apple frameworks. Scans must be cancellable and memory-bounded. Protect system paths, never build shell commands from unchecked input, never delete directly when Trash is available. Do not label heuristic findings as proven malware. Network access is limited to the two manual update checks (Sift GitHub releases and the App Store lookup). Follow agents/improvements.md as the shared working method.",
       "mode": "all"
     },
     "ui-ag": {
@@ -36,7 +36,7 @@
     },
     "release-ag": {
       "description": "Release, signing, notarization, privacy and open-source documentation specialist for the macOS app.",
-      "prompt": "Read docs/PRIVACY.md, docs/PRODUCT.md and the privacy manifest. Verify bundle/version/signing settings, entitlement accuracy, the single manual update network flow, licenses and honest capabilities. Test a clean generated build. Do not claim notarization or distribution that was not exercised. Follow agents/improvements.md as the shared working method.",
+      "prompt": "Read docs/PRIVACY.md, docs/PRODUCT.md and the privacy manifest. Verify bundle/version/signing settings, entitlement accuracy, the two manual update network flows, licenses and honest capabilities. Test a clean generated build. Do not claim notarization or distribution that was not exercised. Follow agents/improvements.md as the shared working method.",
       "mode": "all"
     },
     "sift-ag": {

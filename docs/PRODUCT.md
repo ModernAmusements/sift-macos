@@ -14,6 +14,7 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 | Document versions cleanup | NSFileVersion lists/removes prior versions in selected folders; irreversible warning |
 | Application uninstaller | Third-party apps in /Applications and ~/Applications plus optional exact-bundle user remnants |
 | Application Updater | Manual App Store catalog comparison, then user opens App Store; no automatic installs |
+| Sift self-update | Manual check of the public GitHub release list; shows a newer version and opens the release page; no automatic install |
 | Mac optimization | Real VM/process memory values and normal termination of selected apps |
 | Maintenance scripts | Native periodic daily/weekly/monthly and DNS cache action with administrator authorization |
 | Login/background items | User LaunchAgents listed and enabled/disabled using launchctl for future logins |
@@ -31,6 +32,7 @@ Sift helps a Mac owner understand what can go, what is using resources and what 
 - `purge`, synthetic memory pressure and “one-click faster” claims are excluded. RAM is reclaimed by macOS after selected apps actually quit.
 - Sift does not ship Moonlock or a fake equivalent signature cloud. Protection is a transparent local heuristic/Gatekeeper review surface, not certified antivirus.
 - Non-App-Store updaters (Sparkle, Homebrew, Setapp, vendor daemons) are not claimed as covered.
+- Sift does not install its own updates. The manual check links to the public GitHub release; there is no Sparkle, background updater or silent install.
 - No launch daemon is installed. Monitoring stops when Sift quits.
 - No automatic Trash emptying and no guarantee that moving bytes immediately frees the same number of bytes.
 

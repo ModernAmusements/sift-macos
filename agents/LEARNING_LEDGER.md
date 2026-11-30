@@ -23,3 +23,4 @@
 - Agent instructions are duplicated in `opencode.json` prompts and `.opencode/agents/*.md`; both must be updated when the shared working method or reading list changes.
 - `agents/improvements.md` is the single working-method source; verify references with `grep -rn "improvements.md" AGENTS.md opencode.json .opencode/agents agents docs`.
 - On 2026-11-30 the UI test runner timed out twice with “Timed out while enabling automation mode” while the console was unlocked, then passed 2/2 on a later run without any code change. Treat UI testing as host-state-dependent and record the failure rather than assuming a code regression.
+- GitHub's `/releases/latest` endpoint excludes prereleases; `/repos/ModernAmusements/sift-macos/releases` returned `v0.1.0-beta` with `prerelease: true`, so Sift parses the release list instead.

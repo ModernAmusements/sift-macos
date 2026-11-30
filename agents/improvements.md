@@ -94,7 +94,7 @@ Specific honesty rules:
 - "Memory cleanup" means a normal terminate signal to user-selected apps, never a RAM purge.
 - Heuristic/Gatekeeper results are **review findings**, not malware proof.
 - Reclaimed space is measured, not estimated.
-- App-store update checks are manual and use only `https://itunes.apple.com/lookup`.
+- Update checks are manual: the App Store lookup uses only `https://itunes.apple.com/lookup`; the Sift self-update check uses only the public GitHub release list.
 - An ad-hoc beta is **not** notarized; a local Release build is not distribution readiness.
 - `MA_WEBSITE` changes are not automatically part of this repository and are not deployed.
 
@@ -119,7 +119,7 @@ I do not mark a checkbox done unless the command was actually run and observed.
 - `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images.
 - `MemoryService` reads Mach VM statistics and process footprints; there is no RAM purge.
 - `ProcessRunner` is the shared wrapper for ordinary commands and administrator authorization. `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr; no shell string is built from unchecked input.
-- `AppUpdateService` is the only `URLSession` user and runs only after a button press.
+- `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.
 - Brand rules: monochrome, one `#FF6600` accent, Neo Grotesque-P5M5, native controls, VoiceOver/keyboard/Reduce Motion/Dynamic Type, Liquid Glass on macOS 26 with flat fallback.
 
 ## 10. Reusable checklist

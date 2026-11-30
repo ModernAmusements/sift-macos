@@ -26,14 +26,14 @@ struct SettingsView: View {
                 Card {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Datenschutz").font(Typo.title3)
-                        privacyRow(symbol: "wifi.slash", title: "Standardmäßig offline", detail: "Scans und Bereinigung bleiben lokal. Nur die manuelle App-Store-Updateprüfung stellt eine HTTPS-Verbindung her.")
+                        privacyRow(symbol: "wifi.slash", title: "Standardmäßig offline", detail: "Scans und Bereinigung bleiben lokal. Nur die manuellen Updateprüfungen für Sift (GitHub) und App-Store-Programme (Apple) stellen eine HTTPS-Verbindung her.")
                         privacyRow(symbol: "person.crop.circle.badge.xmark", title: "Kein Konto und keine Analyse", detail: "Keine Werbung, kein Tracking, keine Telemetrie, keine Abos.")
                         privacyRow(symbol: "trash", title: "Papierkorb zuerst", detail: "Normale Bereinigung bewegt ausgewählte Objekte in den Papierkorb. Ausnahmen werden vorher ausdrücklich erklärt.")
                     }
                 }
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Sift 0.1.0 für macOS").font(Typo.title3)
+                        Text("Sift \(AppVersion.current) (Build \(AppVersion.build)) für macOS").font(Typo.title3)
                         Text("Native SwiftUI-App für macOS 14 und neuer. Direktverteilung mit Hardened Runtime; die vollständigen Systemwerkzeuge sind nicht für die App-Store-Sandbox ausgelegt.")
                             .font(Typo.subheadline).foregroundStyle(Theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
                         HStack {

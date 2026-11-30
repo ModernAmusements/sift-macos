@@ -14,7 +14,7 @@
 - Exact SHA-256 duplicates and local Vision similar-photo groups
 - Large/old files and document versions
 - Third-party app uninstall with optional user remnants
-- Manual App Store update checks
+- Manual Sift self-update check and App Store update checks
 - Real memory statistics and user-selected app termination
 - LaunchAgents, native maintenance and Time Machine snapshot thinning
 - Transparent protection findings and opt-in monitoring while Sift is open
@@ -58,7 +58,7 @@ The target uses Hardened Runtime and no App Sandbox because the requested user-l
 
 ## Privacy
 
-Everything is local except the manually triggered App Store version lookup. That request sends app bundle IDs to Apple's public `itunes.apple.com` endpoint; no token is needed. See [PRIVACY.md](docs/PRIVACY.md).
+Everything is local except two manually triggered update checks: Sift reads its public GitHub release list, and the App Store lookup sends app bundle IDs to Apple's public `itunes.apple.com` endpoint. The Sift check sends no app data and only reads public release metadata. No token is needed. See [PRIVACY.md](docs/PRIVACY.md).
 
 ## Design
 

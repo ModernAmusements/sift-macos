@@ -52,13 +52,14 @@ struct UpdatesView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                PageHeader(title: "Programm-Updates", subtitle: "Sift vergleicht App-Store-Programme auf ausdrücklichen Wunsch mit Apples öffentlichem Update-Katalog.", symbol: "arrow.triangle.2.circlepath")
+                PageHeader(title: "Programm-Updates", subtitle: "Sift selbst und App-Store-Programme prüfen — nur auf ausdrücklichen Wunsch.", symbol: "arrow.triangle.2.circlepath")
+                SiftUpdateCard()
                 Card {
                     HStack(spacing: 18) {
                         Image(systemName: "lock.shield").font(Typo.title).foregroundStyle(Theme.accent)
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Netzwerk nur auf Knopfdruck").font(Typo.headline)
-                            Text("Beim Prüfen werden Bundle-Kennungen an itunes.apple.com gesendet. Keine Analyse, kein Konto, kein API-Schlüssel. Programme aus anderen Quellen bleiben unangetastet.")
+                            Text("Beim Prüfen der App-Store-Programme werden Bundle-Kennungen an itunes.apple.com gesendet; die Sift-Prüfung fragt nur die öffentliche GitHub-Release-Liste ab. Keine Analyse, kein Konto, kein API-Schlüssel. Programme aus anderen Quellen bleiben unangetastet.")
                                 .font(Typo.caption).foregroundStyle(Theme.secondaryInk).fixedSize(horizontal: false, vertical: true)
                         }
                     }

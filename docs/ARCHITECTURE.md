@@ -41,7 +41,7 @@ Exceptions:
 
 ## Networking
 
-`AppUpdateService` alone imports URLSession usage. An ephemeral session queries Apple's HTTPS lookup API only after a user action, for at most 50 App Store-receipt apps. Updates are links, not installer operations. No tokens or credentials exist.
+`SiftUpdateService` and `AppUpdateService` are the only URLSession users. Both use ephemeral sessions and run only after a user action. `SiftUpdateService` reads the public GitHub release list for Sift itself and opens the release page; `AppUpdateService` queries Apple's lookup API for at most 50 App Store-receipt apps. Updates are links, not installer operations. No tokens or credentials exist.
 
 ## UI and accessibility
 
