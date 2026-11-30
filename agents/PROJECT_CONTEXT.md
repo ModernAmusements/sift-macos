@@ -12,7 +12,7 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - `RootView` is a native `NavigationSplitView` with grouped sidebar sections.
 - Scanner actors return Sendable value models. Views and mutation confirmation remain on the main actor.
 - `TrashService` centralizes ordinary mutations and `FileSafety` blocks root, Home, Library, standard user folders, Apple/system paths and the running Sift bundle.
-- `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images.
+- `DuplicateScanner` uses streamed SHA-256 for exact copies and thumbnail-sized Vision prints for same-day similar images. Exact scans stop at 50,000 candidate files and symlinked directories are never traversed.
 - `MemoryService` reads Mach VM statistics and process footprints; no RAM purge exists.
 - `ProcessRunner` is the shared wrapper for ordinary commands and admin authorization; `CleanupScanner` runs `hdiutil info -plist` directly so plist stdout stays separate from stderr. Admin operations use macOS authorization via `osascript` with individually shell-quoted arguments.
 - `AppUpdateService` and `SiftUpdateService` are the only `URLSession` users; both run only after a button press.

@@ -28,7 +28,11 @@ enum FileSystem {
         var total = 0
         for case let fileURL as URL in enumerator {
             if Task.isCancelled { break }
-            if let values = try? fileURL.resourceValues(forKeys: [.totalFileAllocatedSizeKey, .fileSizeKey]) {
+            if let values = try? fileURL.resourceValues(forKeys: [.isSymbolicLinkKey, .isDirectoryKey, .totalFileAllocatedSizeKey, .fileSizeKey]) {
+                if values.isSymbolicLink == true {
+                    if values.isDirectory == true { enumerator.skipDescendants() }
+                    continue
+                }
                 total += values.totalFileAllocatedSize ?? values.fileSize ?? 0
             }
         }
@@ -63,8 +67,12 @@ enum FileSystem {
         ) else { return }
         for case let url as URL in enumerator {
             try Task.checkCancellation()
-            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-            if values.isRegularFile == true && values.isSymbolicLink != true {
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey])
+            if values.isSymbolicLink == true {
+                if values.isDirectory == true { enumerator.skipDescendants() }
+                continue
+            }
+            if values.isRegularFile == true {
                 try body(url)
             }
         }

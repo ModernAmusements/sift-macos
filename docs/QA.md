@@ -92,3 +92,10 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Live in-app check on 0.1.1: a temporary UI test clicked **Nach Sift-Updates suchen** and observed **Sift 0.1.1 ist aktuell.** against the published `v0.1.1-beta`. The temporary test was removed; the committed suite stays offline.
 - Installed `/Applications/Sift.app` from the universal Release build: **0.1.1 (build 2)**, `x86_64 arm64`, `codesign --verify --deep --strict` passes, self-update strings present. The previous 0.1.0 app was moved to `~/.Trash/Sift-0.1.0-beta-20261130-174033.app`.
 - Still ad-hoc signed, not notarized. `MA_WEBSITE` still links the 0.1.0 assets and was not deployed for 0.1.1.
+
+## 2026-11-30 — duplicate-scan crash investigation
+
+- Crash report `Sift-2026-11-30-175143.ips`: SIGABRT in AttributeGraph; the resource diagnostic `Sift_2026-11-30-175055_...cpu_resource.diag` shows a **21.66 GB peak footprint** and 68% CPU while `DuplicateScanner.exactDuplicates` was hashing.
+- Root cause: the exact scanner accumulated every candidate file before grouping. Fix: stop at **50,000 candidates**, set `wasTruncated`, and show an exact-scan limit message; file enumeration now calls `skipDescendants()` for symlinked directories in both scan and allocated-size traversal.
+- Tests: `testFileSystemSkipsSymbolicLinkDirectories` and `testDuplicateScannerTruncatesAtCandidateLimit`; full suite **28 tests (25 unit + 3 UI), 0 failures**.
+- Not reproduced with a synthetic 50,000-file fixture: the cap is proven with a limit of 2. No real user folder was rescanned.

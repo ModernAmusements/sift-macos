@@ -148,6 +148,35 @@ final class SiftTests: XCTestCase {
         XCTAssertTrue(FileSafety.canTrash(file))
     }
 
+    func testFileSystemSkipsSymbolicLinkDirectories() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftSymlinks-\(UUID().uuidString)")
+        let real = root.appendingPathComponent("real")
+        let link = root.appendingPathComponent("link")
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("file".utf8).write(to: real.appendingPathComponent("inside.txt"))
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+
+        var names: [String] = []
+        try FileSystem.files(at: root) { names.append($0.lastPathComponent) }
+        XCTAssertEqual(names.filter { $0 == "inside.txt" }.count, 1)
+        XCTAssertFalse(names.contains("link"))
+    }
+
+    func testDuplicateScannerTruncatesAtCandidateLimit() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftLimit-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("a".utf8).write(to: root.appendingPathComponent("a.txt"))
+        try Data("bb".utf8).write(to: root.appendingPathComponent("b.txt"))
+        try Data("ccc".utf8).write(to: root.appendingPathComponent("c.txt"))
+
+        let result = try await DuplicateScanner().scan(root: root, mode: .exact, candidateLimit: 2)
+        XCTAssertTrue(result.wasTruncated)
+        XCTAssertEqual(result.candidateCount, 2)
+        XCTAssertTrue(result.groups.isEmpty)
+    }
+
     func testDuplicateScannerRequiresFullContentMatch() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("SiftDuplicates-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

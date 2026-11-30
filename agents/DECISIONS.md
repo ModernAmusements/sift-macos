@@ -59,3 +59,10 @@
 - The owner chose to install the new build and publish an unnotarized 0.1.1 prerelease so the self-update check has a real newer release to find.
 - Version 0.1.1, build 2, universal arm64 + x86_64, ad-hoc signed. No Developer ID signature or notarization is claimed.
 - `MA_WEBSITE` was not updated or deployed for 0.1.1; the public site still serves the 0.1.0 download assets.
+
+## 2026-11-30 — Duplicate-scan memory bound
+
+- A 0.1.1 crash report showed a 21.66 GB peak footprint and an AttributeGraph/SIGABRT abort while an exact duplicate scan was running.
+- Exact duplicate scans now stop at 50,000 candidate files and set `wasTruncated`; the Duplicates view explains the limit instead of showing the Vision-only truncation copy.
+- File enumeration now calls `skipDescendants()` for symlinked directories in both scan and allocated-size traversal. A fixture test proves a linked directory’s file is visited once and the link itself is not scanned.
+- 25 unit tests and 3 UI tests pass after the fix.

@@ -9,7 +9,7 @@
 
 ## Scanning
 
-Scanners are actors so directory traversal and hashing do not block the main actor. Results cross back as Sendable structs. File enumeration skips hidden files, symlinks and package descendants where appropriate. Exact duplicate hashing reads at most 1 MiB per chunk. Similar image analysis uses 256-pixel thumbnails and caps Vision input at 400 images, reporting truncation.
+Scanners are actors so directory traversal and hashing do not block the main actor. Results cross back as Sendable structs. File enumeration skips hidden files, symlinks and package descendants where appropriate. Exact duplicate hashing reads at most 1 MiB per chunk; an exact scan stops after 50,000 candidate files and reports truncation. Similar image analysis uses 256-pixel thumbnails and caps Vision input at 400 images, reporting truncation.
 
 `CleanupScanner` treats immediate cache/log children as single Trash targets, avoiding parent/child double selection. Running app bundle identifiers are excluded. Broken downloads must be at least 24 hours old. DMGs must be at least 30 days old and absent from `hdiutil info -plist`.
 

@@ -109,7 +109,9 @@ struct DuplicatesView: View {
                 Metric(value: "\(result.candidateCount)", label: model.mode == .exact ? "Dateien geprüft" : "Bilder gefunden", symbol: "doc.on.doc")
             }
             if result.wasTruncated {
-                InlineMessage(text: "Für eine begrenzte Vision-Analyse wurden die ersten 400 geeigneten Bilder verglichen. Wähle einen kleineren Ordner für vollständige Ergebnisse.")
+                InlineMessage(text: model.mode == .exact
+                    ? "Der Scan wurde nach \(DuplicateScanner.exactCandidateLimit.formatted()) Dateien begrenzt. Wähle einen kleineren Ordner für vollständige Ergebnisse."
+                    : "Für eine begrenzte Vision-Analyse wurden die ersten 400 geeigneten Bilder verglichen. Wähle einen kleineren Ordner für vollständige Ergebnisse.")
             }
         }
     }

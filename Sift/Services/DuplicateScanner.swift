@@ -19,20 +19,35 @@ struct DuplicateScanResult: Sendable {
 }
 
 actor DuplicateScanner {
-    func scan(root: URL, mode: DuplicateMode) async throws -> DuplicateScanResult {
+    static let exactCandidateLimit = 50_000
+
+    private struct ExactScanLimitReached: Error {}
+
+    func scan(
+        root: URL,
+        mode: DuplicateMode,
+        candidateLimit: Int = DuplicateScanner.exactCandidateLimit
+    ) async throws -> DuplicateScanResult {
         switch mode {
-        case .exact: try await exactDuplicates(root: root)
+        case .exact: try await exactDuplicates(root: root, candidateLimit: candidateLimit)
         case .similar: try await similarImages(root: root)
         }
     }
 
-    private func exactDuplicates(root: URL) async throws -> DuplicateScanResult {
+    private func exactDuplicates(root: URL, candidateLimit: Int) async throws -> DuplicateScanResult {
+        let limit = max(1, candidateLimit)
         var bySize: [Int64: [FileEntry]] = [:]
         var count = 0
-        try FileSystem.files(at: root) { url in
-            guard let entry = FileSystem.entry(for: url), entry.sizeBytes > 0 else { return }
-            bySize[entry.sizeBytes, default: []].append(entry)
-            count += 1
+        var wasTruncated = false
+        do {
+            try FileSystem.files(at: root) { url in
+                guard let entry = FileSystem.entry(for: url), entry.sizeBytes > 0 else { return }
+                if count >= limit { throw ExactScanLimitReached() }
+                bySize[entry.sizeBytes, default: []].append(entry)
+                count += 1
+            }
+        } catch is ExactScanLimitReached {
+            wasTruncated = true
         }
         try Task.checkCancellation()
         var groups: [DuplicateGroup] = []
@@ -52,7 +67,7 @@ actor DuplicateScanner {
         return DuplicateScanResult(
             groups: groups.sorted { $0.redundantBytes > $1.redundantBytes },
             candidateCount: count,
-            wasTruncated: false
+            wasTruncated: wasTruncated
         )
     }
 
