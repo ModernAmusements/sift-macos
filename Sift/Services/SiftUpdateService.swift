@@ -102,7 +102,9 @@ actor SiftUpdateService {
 
     private let load: Loader
 
-    init(load: @escaping Loader = SiftUpdateService.liveLoad) {
+    init(load: @escaping Loader = { request in
+        try await SiftUpdateService.liveLoad(request)
+    }) {
         self.load = load
     }
 
