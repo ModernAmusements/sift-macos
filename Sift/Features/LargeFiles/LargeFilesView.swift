@@ -19,6 +19,26 @@ enum LargeFileScope: String, CaseIterable, Identifiable {
     }
 }
 
+enum FileSortOrder: String, CaseIterable, Identifiable {
+    case sizeDescending
+    case sizeAscending
+    case name
+    case newest
+    case oldest
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .sizeDescending: "Größe (absteigend)"
+        case .sizeAscending: "Größe (aufsteigend)"
+        case .name: "Name"
+        case .newest: "Neueste zuerst"
+        case .oldest: "Älteste zuerst"
+        }
+    }
+}
+
 struct FileTypeSummary: Identifiable {
     let type: FileTypeCategory
     let count: Int
@@ -54,6 +74,9 @@ final class LargeFilesViewModel: ObservableObject {
         didSet { applyFiltersIfNeeded() }
     }
     @Published var selectedTypes: Set<FileTypeCategory> = Set(FileTypeCategory.allCases) {
+        didSet { applyFiltersIfNeeded() }
+    }
+    @Published var sortOrder: FileSortOrder = .sizeDescending {
         didSet { applyFiltersIfNeeded() }
     }
     @Published private(set) var allFiles: [FileEntry] = []
@@ -255,6 +278,7 @@ final class LargeFilesViewModel: ObservableObject {
         ageFilter = .all
         selectedTypes = Set(FileTypeCategory.allCases)
         selectedFolder = nil
+        sortOrder = .sizeDescending
         suppressFilterUpdates = false
         rebuildSummaries()
         applyFilters()
@@ -385,8 +409,30 @@ final class LargeFilesViewModel: ObservableObject {
             age: ageFilter,
             folder: selectedFolder
         )
-        visibleFiles = filter.apply(to: allFiles, typesByID: typesByID, foldersByID: foldersByID)
+        let filtered = filter.apply(to: allFiles, typesByID: typesByID, foldersByID: foldersByID)
+        visibleFiles = sort(filtered)
         selectedIDs.formIntersection(Set(visibleFiles.map(\.id)))
+    }
+
+    private func sort(_ files: [FileEntry]) -> [FileEntry] {
+        Self.sorted(files, by: sortOrder)
+    }
+
+    nonisolated static func sorted(_ files: [FileEntry], by order: FileSortOrder) -> [FileEntry] {
+        switch order {
+        case .sizeDescending:
+            return files.sorted { $0.sizeBytes > $1.sizeBytes }
+        case .sizeAscending:
+            return files.sorted { $0.sizeBytes < $1.sizeBytes }
+        case .name:
+            return files.sorted {
+                $0.name.localizedStandardCompare($1.name) == .orderedAscending
+            }
+        case .newest:
+            return files.sorted { $0.modifiedAt > $1.modifiedAt }
+        case .oldest:
+            return files.sorted { $0.modifiedAt < $1.modifiedAt }
+        }
     }
 }
 
@@ -598,6 +644,14 @@ struct LargeFilesView: View {
                         }
                         .labelsHidden()
                         .frame(width: 175)
+                    }
+                    HStack(spacing: 6) {
+                        Text("Sortierung").font(Typo.caption).foregroundStyle(Theme.secondaryInk)
+                        Picker("Sortierung", selection: $model.sortOrder) {
+                            ForEach(FileSortOrder.allCases) { Text($0.title).tag($0) }
+                        }
+                        .labelsHidden()
+                        .frame(width: 185)
                     }
                     Spacer(minLength: 0)
                 }

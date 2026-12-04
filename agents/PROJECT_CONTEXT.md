@@ -51,7 +51,14 @@ Sift is a German-language, local-first macOS cleaner based visually on the owner
 - **Public beta 0.2.0 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.2.0-beta adds the measured Speicherübersicht, whole-folder mode, system `/Library`/temp/extra-home accounting and APFS-clone-aware temp handling. DMG SHA-256 `57d9198e9baabe02ef5990dbb2239ec62ea4cda40d7c8d3f94f78b4da70f5b21`. Installed at `/Applications/Sift.app` as 0.2.0 (build 10). Website worker `19819ecd-c52d-49bf-9afb-8a4fb0094b90`; production QA passed. Still ad-hoc signed, not notarized.
 - **Public beta 0.1.5 published 2026-11-30:** https://github.com/ModernAmusements/sift-macos/releases/tag/v0.1.5-beta adds one-folder cleanup scans, filtered select-all, a persistent selection/action bar and animated scan progress. DMG SHA-256 `53890004686312ea6e63bb2b3d4d3c2396ac2c4cde83426f61686e8ccfd4975a`. Public GitHub and website downloads matched the local artifact byte-for-byte; installed at `/Applications/Sift.app` as 0.1.5 (build 6). Website commit `8b09f3e` deployed as worker version `6781eb84-3097-4d17-b78f-7cc7e4c74017`. Still ad-hoc signed, not notarized.
 
-## Latest session — 2026-11-30
+## Latest session — 2026-12-04
+
+- Added an explicit **Sortierung** picker in **Groß & alt** for biggest-file workflows: Größe absteigend (default), Größe aufsteigend, Name, Neueste zuerst, Älteste zuerst. Sorting is applied after local filters; “Alle auswählen” still applies to visible filtered results.
+- Added `testLargeFileSortOrders` in `Tests/SiftTests/SiftTests.swift`.
+- Verified: `xcodegen generate`, Debug build, `xcodebuild ... test -only-testing:SiftTests` (**43 tests, 0 failures**), Release build. `./scripts/verify.sh` was **not green**: UI stage failed with the known automation/sidebar lookup flake (`sidebar-*` not found), and a focused rerun of `testLargeFilesShowsScopeAndFilters` failed the same way. No app code changed after those failures.
+- Not exercised: manual disposable-folder check of the new sort picker in the running app, and full green UI/verify run.
+
+## Previous session — 2026-11-30
 
 - Fixed the folder-scan rejection: `/Applications`, `/Library/Caches`, `/Library/Logs` and `/Library/Application Support/CrashReporter` are now allowed for read-only scans, while `/Library`, `/System`, `/usr`, `/bin`, `/sbin`, `/private`, `/dev`, `/cores` and the volume root remain blocked. The alert now names the rejected path and suggests allowed locations.
 - Added **Speicherübersicht** with measured allocated bytes, per-area bars and click-through actions: caches/logs open a folder-scoped cleanup, documents/pictures/developer data open Groß & alt, programmes open the app manager, Trash opens Finder. The measurement is explicit, sequential, cancellable and read-only.

@@ -381,6 +381,21 @@ final class SiftTests: XCTestCase {
         XCTAssertEqual(result.files.count, 2)
     }
 
+    func testLargeFileSortOrders() {
+        let now = Date()
+        let files = [
+            FileEntry(url: URL(fileURLWithPath: "/tmp/b.txt"), sizeBytes: 200, modifiedAt: now.addingTimeInterval(-100), accessedAt: nil),
+            FileEntry(url: URL(fileURLWithPath: "/tmp/a.txt"), sizeBytes: 100, modifiedAt: now, accessedAt: nil),
+            FileEntry(url: URL(fileURLWithPath: "/tmp/c.txt"), sizeBytes: 300, modifiedAt: now.addingTimeInterval(-200), accessedAt: nil),
+        ]
+
+        XCTAssertEqual(LargeFilesViewModel.sorted(files, by: .sizeDescending).map(\.name), ["c.txt", "b.txt", "a.txt"])
+        XCTAssertEqual(LargeFilesViewModel.sorted(files, by: .sizeAscending).map(\.name), ["a.txt", "b.txt", "c.txt"])
+        XCTAssertEqual(LargeFilesViewModel.sorted(files, by: .name).map(\.name), ["a.txt", "b.txt", "c.txt"])
+        XCTAssertEqual(LargeFilesViewModel.sorted(files, by: .newest).map(\.name), ["a.txt", "b.txt", "c.txt"])
+        XCTAssertEqual(LargeFilesViewModel.sorted(files, by: .oldest).map(\.name), ["c.txt", "b.txt", "a.txt"])
+    }
+
     func testFileTypeCategoryClassifiesCommonExtensions() {
         func category(_ name: String) -> FileTypeCategory {
             FileTypeCategory.category(for: URL(fileURLWithPath: "/tmp/\(name)"))

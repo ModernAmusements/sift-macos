@@ -191,3 +191,14 @@ The metadata note “No AppIntents.framework dependency found” is informationa
 - Installed `/Applications/Sift.app` is **0.1.4 (build 5)**, universal, code-signature verified, and stayed running after launch.
 - Website commit `e21f2b1` deployed as worker version `2401123f-5db2-4609-adb0-8b0809a9354a`; local and production `verify-sift.mjs` passed, all Sift pages/downloads return 200 and the DMG is `application/octet-stream`.
 - Still ad-hoc signed, not notarized. The real 300 GB Documents scan and filtering/trashing real user files were not exercised.
+
+## 2026-12-04 — Groß & alt sort control (local, unreleased)
+
+- Added an explicit **Sortierung** picker to **Groß & alt** (Größe absteigend/aufsteigend, Name, Neueste/Älteste). Default remains size descending (“biggest files” first).
+- Unit test added: `testLargeFileSortOrders` in `Tests/SiftTests/SiftTests.swift`.
+- [x] `xcodegen generate`
+- [x] Debug build — **BUILD SUCCEEDED**
+- [x] Unit tests — `xcodebuild ... test -only-testing:SiftTests` **43 tests, 0 failures** (includes the new sort test)
+- [x] Release build — **BUILD SUCCEEDED** (`CODE_SIGNING_ALLOWED=YES`, local ad-hoc)
+- [ ] `./scripts/verify.sh` full pass — **not green this run**. The script completed generation + Debug build but failed during the UI-test stage: all 6 UI tests failed with `No matches found for first query match sequence ... "sidebar-*"`, and a focused rerun of `testLargeFilesShowsScopeAndFilters` failed the same way. This matches host/UI-automation instability seen before; no app code was changed after the failures. Treat as unverified UI/automation state, not proof of a product regression.
+- [ ] Manual disposable-folder check of the new sort picker (UI wiring/selection behavior) — not exercised.
